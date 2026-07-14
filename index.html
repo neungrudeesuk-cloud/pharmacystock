@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>บ้านยาสุขใจ · เช็คสต็อก</title>
+<style>
+  :root{
+    --bg: #F6FAF7;
+    --card: #FFFFFF;
+    --ink: #17332B;
+    --ink-soft: #5C7A70;
+    --line: #E1EBE4;
+    --teal: #1E6F5C;
+    --teal-dark: #14483C;
+    --teal-pale: #E6F3EE;
+    --amber: #C97A2B;
+    --amber-pale: #FBF0DF;
+    --red: #C4432E;
+    --red-pale: #FBE7E2;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(23,51,43,0.06), 0 4px 14px rgba(23,51,43,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Sarabun','Noto Sans Thai',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .app{
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Header */
+  .header{
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(165deg, var(--teal-dark) 0%, var(--teal) 100%);
+    color: #fff;
+    padding: 18px 18px 16px;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 6px 18px rgba(20,72,60,0.18);
+  }
+  .brand-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 14px;
+  }
+  .brand-icon{
+    width:34px;height:34px;flex:none;
+  }
+  .brand-name{
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .brand-sub{
+    font-size: 11.5px;
+    opacity: 0.78;
+    margin-top: 1px;
+  }
+  .search-wrap{
+    position: relative;
+  }
+  .search-wrap svg{
+    position:absolute;
+    left:14px; top:50%;
+    transform: translateY(-50%);
+    opacity:0.55;
+  }
+  #search{
+    width:100%;
+    padding: 12px 14px 12px 40px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    background: rgba(255,255,255,0.96);
+    color: var(--ink);
+    font-family: inherit;
+  }
+  #search::placeholder{ color:#7C948B; }
+
+  .progress-block{
+    margin: 2px 14px 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .progress-top span{
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  #resetChecked{
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .progress-track{
+    height: 8px;
+    border-radius: 999px;
+    background: var(--teal-pale);
+    overflow: hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width: 0%;
+    background: var(--teal);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .filters{
+    display:flex;
+    gap:8px;
+    padding: 10px 14px 12px;
+  }
+  .chip{
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    text-align: center;
+    cursor:pointer;
+    user-select:none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .chip .n{ font-size:17px; font-weight:800; line-height:1.1; }
+  .chip .l{ font-size:10.5px; font-weight:600; color: var(--ink-soft); margin-top:2px; }
+  .chip.unchecked .n{ color: var(--ink-soft); }
+  .chip.edited .n{ color: var(--amber); }
+  .chip.unchanged .n{ color: var(--teal); }
+  .chip.unchecked.active{ background: var(--ink-soft); border-color: var(--ink-soft); }
+  .chip.edited.active{ background: var(--amber); border-color: var(--amber); }
+  .chip.unchanged.active{ background: var(--teal); border-color: var(--teal); }
+  .chip.active .n, .chip.active .l{ color:#fff; }
+
+  .sort-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding: 0 14px 10px;
+  }
+  .sort-label{
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-weight:600;
+    flex:none;
+  }
+  .sort-group{
+    display:flex;
+    background: var(--teal-pale);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .sort-btn{
+    border:none;
+    background:none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+  .sort-btn.active{
+    background:#fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .count-label-inline{
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight:600;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .list{
+    flex:1;
+    padding: 6px 14px 100px;
+  }
+  .count-label{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 8px 2px 10px;
+    font-weight:600;
+  }
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid transparent;
+  }
+  .card.is-checked{
+    border-left: 3px solid var(--teal);
+    background: linear-gradient(180deg, var(--teal-pale) 0%, var(--card) 46px);
+  }
+  .check-toggle-mini{
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    border: 1.6px solid var(--teal);
+    background: var(--teal-pale);
+    display:flex; align-items:center; justify-content:center;
+    cursor: pointer;
+    touch-action: manipulation;
+    flex: none;
+    margin-top: 1px;
+    padding: 0;
+  }
+  .check-toggle-mini.checked{
+    background: var(--teal);
+  }
+  .checked-time-inline{
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    gap: 10px;
+  }
+  .name{
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height:1.35;
+    color: var(--ink);
+  }
+  .meta{
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    display:flex;
+    flex-wrap:wrap;
+    gap: 4px 8px;
+  }
+  .meta span{ white-space:nowrap; }
+  .badge{
+    display:inline-block;
+    font-size: 10.5px;
+    font-weight:700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top:6px;
+  }
+  .badge.ok{ background: var(--teal-pale); color: var(--teal-dark); }
+  .badge.low{ background: var(--amber-pale); color: var(--amber); }
+  .badge.exp{ background: var(--red-pale); color: var(--red); }
+  .badge.out{ background: var(--red-pale); color: var(--red); }
+  .badge.edited{ background: var(--teal-pale); color: var(--teal-dark); }
+  .change-line{
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--teal-dark);
+    margin-top: 6px;
+  }
+
+  .qty-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+  .qty-label{ font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap: 2px;
+    background: var(--teal-pale);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .step-btn{
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    border:none;
+    background: #fff;
+    color: var(--teal-dark);
+    font-size: 19px;
+    font-weight: 700;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+  .step-btn:active{ transform: scale(0.92); background:#EAF4EF; }
+  .qty-input{
+    width: 54px;
+    text-align:center;
+    border:none;
+    background:transparent;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    font-family: inherit;
+    -moz-appearance: textfield;
+  }
+  .qty-input::-webkit-outer-spin-button,
+  .qty-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .unit-tag{ font-size:11px; color:var(--ink-soft); margin-left:2px; }
+
+  .note-toggle{
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    margin-top: 10px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .note-toggle svg{ flex:none; opacity:0.7; }
+  .note-toggle.has-note{ color: var(--amber); }
+  .note-toggle.has-note svg{ opacity:1; }
+  .note-box{
+    display:none;
+    margin-top: 8px;
+  }
+  .note-box.open{ display:block; }
+  .note-box textarea{
+    width:100%;
+    min-height: 54px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    background: var(--amber-pale);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  .note-box textarea::placeholder{ color:#A88A63; }
+  .note-box textarea:focus{ border-color: var(--amber); }
+  .note-saved-tag{
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+
+  .empty{
+    text-align:center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .empty svg{ opacity:0.35; margin-bottom:10px; }
+  .empty p{ font-size:13.5px; }
+
+  .toast{
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--teal-dark);
+    color:#fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight:600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 50;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .footer-note{
+    text-align:center;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    padding: 6px 20px 18px;
+    opacity:0.75;
+  }
+
+  .fab{
+    position: fixed;
+    bottom: 24px;
+    right: max(20px, calc(50% - 240px + 20px));
+    width: 54px; height: 54px;
+    border-radius: 999px;
+    background: var(--teal);
+    color:#fff;
+    border:none;
+    box-shadow: 0 8px 20px rgba(20,72,60,0.35);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    touch-action: manipulation;
+    z-index: 40;
+  }
+  .fab:active{ transform: scale(0.94); }
+
+  .delete-btn{
+    width: 28px; height: 28px;
+    border-radius: 9px;
+    border: 1.6px solid var(--red-pale);
+    background: var(--red-pale);
+    color: var(--red);
+    display:flex; align-items:center; justify-content:center;
+    flex: none;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(23,51,43,0.45);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index: 60;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-card{
+    background: var(--card);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 18px 24px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-title{
+    font-size: 15.5px;
+    font-weight:800;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .form-field{
+    margin-bottom: 12px;
+  }
+  .form-field label{
+    display:block;
+    font-size: 11.5px;
+    font-weight:600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .form-field input{
+    width:100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    outline:none;
+    background:#fff;
+  }
+  .form-field input:focus{ border-color: var(--teal); }
+  .form-row{
+    display:flex;
+    gap:10px;
+  }
+  .form-row .form-field{ flex:1; }
+  .modal-actions{
+    display:flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .modal-btn{
+    flex:1;
+    padding: 12px;
+    border-radius: 12px;
+    border:none;
+    font-size: 14px;
+    font-weight:700;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+  .modal-btn.cancel{
+    background: var(--teal-pale);
+    color: var(--teal-dark);
+  }
+  .modal-btn.save{
+    background: var(--teal);
+    color:#fff;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand-row">
+      <svg class="brand-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="34" height="34" rx="10" fill="rgba(255,255,255,0.14)"/>
+        <path d="M20 12v16M12 20h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-name">บ้านยาสุขใจ</div>
+        <div class="brand-sub">เช็คสต็อกสินค้า · สำนักงานใหญ่</div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="11" r="7" stroke="#3E5A50" stroke-width="2"/>
+        <path d="M21 21l-4.3-4.3" stroke="#3E5A50" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="search" type="text" inputmode="search" placeholder="ค้นหาชื่อสินค้า หรือรหัสสินค้า...">
+    </div>
+  </div>
+
+  <div class="progress-block">
+    <div class="progress-top">
+      <span id="progressLabel">เช็คแล้ว 0/0 รายการ</span>
+      <button type="button" id="resetChecked">รีเซ็ตสถานะเช็ค</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="filters">
+    <div class="chip unchecked active" data-filter="unchecked">
+      <div class="n" id="statUnchecked">0</div><div class="l">ยังไม่เช็ค</div>
+    </div>
+    <div class="chip edited" data-filter="edited">
+      <div class="n" id="statEdited">0</div><div class="l">แก้ไข</div>
+    </div>
+    <div class="chip unchanged" data-filter="unchanged">
+      <div class="n" id="statUnchanged">0</div><div class="l">คงเดิม</div>
+    </div>
+  </div>
+
+  <div class="sort-row">
+    <span class="sort-label">เรียงตาม</span>
+    <div class="sort-group">
+      <button type="button" class="sort-btn active" data-sort="code">รหัส</button>
+      <button type="button" class="sort-btn" data-sort="name">ตัวอักษร</button>
+    </div>
+    <span class="count-label-inline" id="countLabel"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="footer-note">แตะตัวเลขเพื่อพิมพ์จำนวนโดยตรง · บันทึกอัตโนมัติในเครื่องนี้</div>
+</div>
+
+<button type="button" class="fab" id="openAddModal" aria-label="เพิ่มรายการสินค้า">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+</button>
+
+<div class="modal-overlay" id="addModalOverlay">
+  <div class="modal-card">
+    <div class="modal-title">เพิ่มรายการสินค้า</div>
+    <div class="form-field">
+      <label for="newName">ชื่อสินค้า</label>
+      <input id="newName" type="text" placeholder="เช่น PARACETAMOL 500 MG TABLETS 10'S">
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="newCode">รหัส</label>
+        <input id="newCode" type="text" placeholder="เช่น PCO99999">
+      </div>
+      <div class="form-field">
+        <label for="newBatch">ล็อต</label>
+        <input id="newBatch" type="text" placeholder="ไม่บังคับ">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="newExp">วันหมดอายุ</label>
+        <input id="newExp" type="text" placeholder="YYYY-MM-DD">
+      </div>
+      <div class="form-field">
+        <label for="newUnit">หน่วย</label>
+        <input id="newUnit" type="text" placeholder="เช่น ขวด, แผง">
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="newQty">จำนวนคงเหลือ</label>
+      <input id="newQty" type="number" inputmode="decimal" placeholder="0">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel" id="cancelAddModal">ยกเลิก</button>
+      <button type="button" class="modal-btn save" id="confirmAddItem">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastText">บันทึกแล้ว</span>
+</div>
+
+<script>
+const BASE_ITEMS = [{"id": "INV2500047", "code": "PCO00005", "name": "ALSOFF 70% ETHYL ALCOHOL SOLUTION 60 ML", "batch": "25226002", "exp": "2030-02-15", "unit": "ขวด", "qty": 2.0}, {"id": "INV2600997", "code": "PCO00012", "name": "เสือดาว ยาแก้ไอน้ำดำ 60 ML", "batch": "25341020", "exp": "2030-09-22", "unit": "ขวด", "qty": 11.0}, {"id": "INV2500199", "code": "PCO00124", "name": "ACNE-AID LIQUID CLEANSER 100 ML", "batch": "24180AL", "exp": "2027-10-19", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500783", "code": "PCO00126", "name": "ACNETIN-A 0.025 % CREAM 10 G", "batch": "6803746", "exp": "2027-03-12", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500540", "code": "PCO00198", "name": "PHYTOCARE ALOE GEL 30 G", "batch": "2529", "exp": "2027-02-18", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500002", "code": "PCO00219", "name": "AMK 1000 MG TABLETS 10'S", "batch": "05825A08", "exp": "2028-01-27", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600963", "code": "PCO00221", "name": "AMLOPINE 5 MG TABLETS 10'S", "batch": "2600693", "exp": "2029-03-09", "unit": "แผง", "qty": 10.0}, {"id": "INV2500152", "code": "PCO00222", "name": "AMMELTZ YOKO YOKO 48 ML", "batch": "310724", "exp": "2027-06-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600974", "code": "PCO00262", "name": "ANAPRIL 20 MG TABLETS 10'S", "batch": "2601362", "exp": "2029-05-09", "unit": "แผง", "qty": 10.0}, {"id": "INV2600903", "code": "PCO00279", "name": "ANNYLYN TABLETS 21'S", "batch": "2601001", "exp": "2029-01-27", "unit": "แผง", "qty": 1.0}, {"id": "INV2600854", "code": "PCO00279", "name": "ANNYLYN TABLETS 21'S", "batch": "2601001", "exp": "2029-01-27", "unit": "แผง", "qty": 1.0}, {"id": "INV2600950", "code": "PCO00280", "name": "ANNYLYN TABLETS 28'S", "batch": "2603003", "exp": "2029-03-26", "unit": "BX", "qty": 5.0}, {"id": "INV2600959", "code": "PCO00286", "name": "ANTACIL GEL ORAL SUSPENSION 240 ML", "batch": "2603074", "exp": "2029-03-28", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600998", "code": "PCO00286", "name": "ANTACIL GEL ORAL SUSPENSION 240 ML", "batch": "2605110", "exp": "2029-05-22", "unit": "ขวด", "qty": 2.0}, {"id": "INV2600918", "code": "PCO00288", "name": "ANTERGAN CREAM 10 G", "batch": "2603001", "exp": "2031-03-16", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600875", "code": "PCO00322", "name": "AROTIKA COOL GEL 35 G", "batch": "6812308", "exp": "2028-12-01", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500744", "code": "PCO00479", "name": "BEBIDOL 50 MG/5 ML SOLUTION 120 ML", "batch": "2502008", "exp": "2028-02-26", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500386", "code": "PCO00488", "name": "BELARA TABLETS 21'S", "batch": "T4B504A", "exp": "2026-11-01", "unit": "แผง", "qty": 1.0}, {"id": "INV2600951", "code": "PCO00505", "name": "BEPANTHEN FIRST AID 30 G", "batch": "GP03DZF", "exp": "2028-09-30", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500157", "code": "PCO00513", "name": "BERCLOMINE SYRUP 60 ML", "batch": "50059", "exp": "2027-01-29", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600939", "code": "PCO00518", "name": "BEROCCA PERFORMANCE ORANGE EFF TABS 15'S", "batch": "CM35791", "exp": "2027-10-14", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500638", "code": "PCO00532", "name": "BETA-DIPO CREAM 15 G", "batch": "2502009", "exp": "2029-02-26", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500429", "code": "PCO00553", "name": "BETHOFEN 100 MG/ 5 ML SUSPENSION 60 ML", "batch": "801021", "exp": "2028-01-04", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600919", "code": "PCO00773", "name": "CALAMINE LEOPARD BRAND 120 ML", "batch": "2577018", "exp": "2030-12-02", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500642", "code": "PCO00811", "name": "CANDID EAR DROPS 15 ML.", "batch": "10242812", "exp": "2027-12-04", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500343", "code": "PCO00815", "name": "CANDIX SOLUTION 15 ML", "batch": "801178", "exp": "2030-01-24", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500063", "code": "PCO00839", "name": "CAPIROX 10 MG CAPSULES 10'S", "batch": "24077", "exp": "2028-06-28", "unit": "แผง", "qty": 3.0}, {"id": "INV2600975", "code": "PCO00840", "name": "CAPIROX-20 MG CAPSULES 10'S", "batch": "CPC26006", "exp": "2028-03-11", "unit": "แผง", "qty": 2.0}, {"id": "INV2500785", "code": "PCO00844", "name": "CAPSIKA GEL 35 G", "batch": "6711822", "exp": "2027-11-25", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500786", "code": "PCO00845", "name": "CAPSIKA GEL 60 G", "batch": "6704012", "exp": "2027-04-25", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500161", "code": "PCO00869", "name": "TIGERPLAST CARIFIX STRETCH 10 CM X 1 M", "batch": "", "exp": "2029-11-15", "unit": "ม้วน", "qty": 1.0}, {"id": "INV2500432", "code": "PCO00924", "name": "CEMOL TABLETS 500 MG 100'S", "batch": "", "exp": "2030-01-22", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600846", "code": "PCO00924", "name": "CEMOL TABLETS 500 MG 100'S", "batch": "40088", "exp": "2031-02-06", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500387", "code": "PCO00941", "name": "CERAZETTE 0.075 MG TABLETS 28'S", "batch": "B112110", "exp": "2027-03-05", "unit": "BX", "qty": 1.0}, {"id": "INV2500066", "code": "PCO01029", "name": "CLINDACAP 300 MG CAPSULES 10'S", "batch": "801197", "exp": "2029-01-27", "unit": "แผง", "qty": 6.0}, {"id": "INV2500226", "code": "PCO01031", "name": "CLINDALIN GEL 5 G", "batch": "105101", "exp": "2028-01-15", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500225", "code": "PCO01032", "name": "CLINDA-M SOLUTION 15 ML", "batch": "D240253", "exp": "2027-11-15", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500807", "code": "PCO01108", "name": "CONCEPT ANTI-MELASMA CREAM 24 G", "batch": "24CMP03", "exp": "2027-12-12", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600894", "code": "PCO01111", "name": "CON CON SOLUTION 15 ML", "batch": "16-00676", "exp": "2030-03-18", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600994", "code": "PCO01111", "name": "CON CON SOLUTION 15 ML", "batch": "16-00681", "exp": "2030-05-28", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500166", "code": "PCO01119", "name": "LONGMED CONFORMING BANDAGE 4\" x 5 YDS", "batch": "", "exp": "2030-01-01", "unit": "ม้วน", "qty": 10.0}, {"id": "INV2500346", "code": "PCO01156", "name": "COUNTERPAIN CREAM 60 G", "batch": "4M1881", "exp": "2027-12-01", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500549", "code": "PCO01191", "name": "CREAM 91 E CRACKED HEEL CREAM 8.3 G", "batch": "25027008", "exp": "2027-07-22", "unit": "ตลับ", "qty": 1.0}, {"id": "INV2500770", "code": "PCO01211", "name": "CYCLO-PROGYNOVA TABLETS 21'S", "batch": "", "exp": "2027-06-07", "unit": "BX", "qty": 1.0}, {"id": "INV2500710", "code": "PCO01218", "name": "CYSTALINE 600 MG TABLETS 10'S", "batch": "CY515", "exp": "2028-01-22", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500168", "code": "PCO01253", "name": "DECOLGEN PRIN TABLETS 4'S", "batch": "DP25N006", "exp": "2030-01-13", "unit": "แผง", "qty": 20.0}, {"id": "INV2600943", "code": "PCO01253", "name": "DECOLGEN PRIN TABLETS 4'S", "batch": "DP25N132", "exp": "2030-11-25", "unit": "แผง", "qty": 25.0}, {"id": "INV2500067", "code": "PCO01299", "name": "DERFALON-500 TABLETS 10'S", "batch": "249083", "exp": "2027-12-14", "unit": "แผง", "qty": 14.0}, {"id": "INV2500232", "code": "PCO01300", "name": "DERMAHEU CREAM 15 G", "batch": "2501010", "exp": "2028-01-28", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500233", "code": "PCO01302", "name": "DERMAHEU CREAM 5 G", "batch": "2412162", "exp": "2027-12-12", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500506", "code": "PCO01349", "name": "DEWAX EAR DROPS 15 ML", "batch": "2459023", "exp": "2026-10-23", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500068", "code": "PCO01388", "name": "DIARINE 2 MG TABLETS 10'S", "batch": "117484", "exp": "2029-10-25", "unit": "แผง", "qty": 43.0}, {"id": "INV2500169", "code": "PCO01397", "name": "DIFELENE 25 MG TABLETS 10'S", "batch": "B2501001", "exp": "2030-01-21", "unit": "BX", "qty": 6.0}, {"id": "INV2500170", "code": "PCO01399", "name": "DIFELENE 50 MG TABLETS 10'S", "batch": "B2501006", "exp": "2030-01-23", "unit": "BX", "qty": 4.0}, {"id": "INV2500711", "code": "PCO01428", "name": "DIORA TABLETS 21'S", "batch": "2410003", "exp": "2029-10-07", "unit": "แผง", "qty": 1.0}, {"id": "INV2500171", "code": "PCO01436", "name": "DIOXZYE (ORANGE) 80 MG TABLETS 10'S", "batch": "", "exp": "2027-08-29", "unit": "แผง", "qty": 22.0}, {"id": "INV2500172", "code": "PCO01474", "name": "DOPROCT SUPPOSITORY 10'S", "batch": "E5B31", "exp": "2028-02-12", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500550", "code": "PCO01580", "name": "ELLGY PLUS CR.50G.", "batch": "1149A410", "exp": "2029-10-30", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500173", "code": "PCO01649", "name": "ENO LEMON FLAVOURED EFFERVESCENT POWDER 4.3 G", "batch": "", "exp": "2027-04-29", "unit": "ซอง", "qty": 48.0}, {"id": "INV2500174", "code": "PCO01650", "name": "ENO ORANGE FLAVOURED EFFERVESCENT POWDER 4.3 G", "batch": "", "exp": "2027-09-19", "unit": "ซอง", "qty": 21.0}, {"id": "INV2500689", "code": "PCO01916", "name": "FLANIL CREAM 60 G", "batch": "F24B117", "exp": "2027-11-20", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500001", "code": "PCO01926", "name": "FLEMING 1000MG. 1*10'S", "batch": "BP3594", "exp": "2026-04-30", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500178", "code": "PCO01936", "name": "FLOXCIPRO 500 MG TABLETS 10'S", "batch": "140951", "exp": "2028-12-11", "unit": "แผง", "qty": 6.0}, {"id": "INV2500652", "code": "PCO01998", "name": "FUCIDIN 2% CREAM 5 G", "batch": "D18117", "exp": "2027-03-14", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500715", "code": "PCO01999", "name": "FUCIDIN H CREAM 5 G", "batch": "D18192", "exp": "2027-03-21", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500196", "code": "PCO02083", "name": "GAVISCON DUAL ACTION SUSPENSION 10 ML", "batch": "", "exp": "2026-06-15", "unit": "ซอง", "qty": 9.0}, {"id": "INV2500073", "code": "PCO02083", "name": "GAVISCON DUAL ACTION SUSPENSION 10 ML", "batch": "", "exp": "2026-10-17", "unit": "ซอง", "qty": 24.0}, {"id": "INV2500473", "code": "PCO02139", "name": "PROGLOVES SIZE L", "batch": "", "exp": "2028-01-30", "unit": "ชิ้น", "qty": 100.0}, {"id": "INV2500471", "code": "PCO02141", "name": "PROGLOVES SIZE S", "batch": "", "exp": "2028-02-28", "unit": "ชิ้น", "qty": 100.0}, {"id": "INV2600965", "code": "PCO02242", "name": "HAEMOVIT TABLETS 100'S", "batch": "25H070", "exp": "2029-06-08", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500248", "code": "PCO02247", "name": "HAFIF SHAMPOO 50 ML", "batch": "09325A03", "exp": "2027-01-09", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500555", "code": "PCO02268", "name": "HASHI PLUS (สีฟ้า)", "batch": "", "exp": "2030-03-07", "unit": "ชุด", "qty": 1.0}, {"id": "INV2500690", "code": "PCO02297", "name": "HICEE 100 MG TABLETS 4'S", "batch": "246422", "exp": "2027-03-30", "unit": "ซอง", "qty": 39.0}, {"id": "INV2500691", "code": "PCO02300", "name": "HICEE 500 MG SWEETLETS 15'S", "batch": "B25659", "exp": "2028-12-30", "unit": "หลอด", "qty": 7.0}, {"id": "INV2500251", "code": "PCO02338", "name": "HIRUSCAR POST ACNE GEL 5 G", "batch": "3H31", "exp": "2026-12-01", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500718", "code": "PCO02344", "name": "HISTATAB TABLETS 4 MG TABLETS 100'S", "batch": "B39364", "exp": "2030-02-28", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500184", "code": "PCO02422", "name": "ILIADIN 0.025% DROPS 10 ML", "batch": "249321", "exp": "2026-09-21", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500692", "code": "PCO02455", "name": "INTRASITE GEL 25G.", "batch": "", "exp": "2027-11-26", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500354", "code": "PCO02477", "name": "IVORIN SYRUP 60 ML", "batch": "5470111", "exp": "2028-11-27", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500742", "code": "PCO02555", "name": "KAMILLOSAN M SPRAY 15 ML", "batch": "249298", "exp": "2027-11-04", "unit": "ขวด", "qty": 3.0}, {"id": "INV2600873", "code": "PCO02555", "name": "KAMILLOSAN M SPRAY 15 ML", "batch": "259119", "exp": "2028-06-26", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500486", "code": "PCO02599", "name": "KIT-F DROP 15 ML", "batch": "M5A01", "exp": "2028-01-16", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500809", "code": "PCO02605", "name": "LONGMED KLEAN GAUZE 2\"X2\" 10'S", "batch": "LKG8054", "exp": "2029-11-30", "unit": "ซอง", "qty": 8.0}, {"id": "INV2500494", "code": "PCO02607", "name": "LONGMED KLEAN GAUZE 4\"X4\" 10'S", "batch": "", "exp": "2029-11-30", "unit": "ซอง", "qty": 7.0}, {"id": "INV2500190", "code": "PCO02620", "name": "KREMIL TABLETS 10'S", "batch": "KT25N004", "exp": "2027-09-19", "unit": "แผง", "qty": 17.0}, {"id": "INV2500145", "code": "PCO02621", "name": "KREMIL-S TABLETS 10'S", "batch": "KS25N018", "exp": "2026-11-07", "unit": "แผง", "qty": 12.0}, {"id": "INV2600864", "code": "PCO02709", "name": "LAMISIL 1% CREAM 15 G.", "batch": "HN3A", "exp": "2028-08-31", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500556", "code": "PCO02732", "name": "LESFLAM 50 MG TABLETS 10'S", "batch": "2HC2416", "exp": "2027-11-22", "unit": "แผง", "qty": 10.0}, {"id": "INV2500458", "code": "PCO02760", "name": "LIPSCARE PINK (เภสัชกร)", "batch": "", "exp": "2028-01-05", "unit": "ตลับ", "qty": 16.0}, {"id": "INV2500587", "code": "PCO02853", "name": "LOTEMP STRAWBERRY 120 MG/5 ML SUSPENSION 60 ML", "batch": "S24C094", "exp": "2027-12-05", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500487", "code": "PCO02854", "name": "LOTEMP FORTE ORANGE 250 MG/5 ML SUSPENSION 60 ML", "batch": "S24C093", "exp": "2027-12-03", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600886", "code": "PCO02964", "name": "MARVELON TABLETS 21'S", "batch": "C122557", "exp": "2027-11-01", "unit": "BX", "qty": 2.0}, {"id": "INV2600887", "code": "PCO02965", "name": "MARVELON TABLETS 28'S", "batch": "C134306", "exp": "2028-08-27", "unit": "BX", "qty": 2.0}, {"id": "INV2600973", "code": "PCO02965", "name": "MARVELON TABLETS 28'S", "batch": "C135256", "exp": "2028-09-30", "unit": "BX", "qty": 1.0}, {"id": "INV2500264", "code": "PCO02988", "name": "MECOBIN 1X10'S 0.5MG.", "batch": "SZ2402", "exp": "2026-09-13", "unit": "แผง", "qty": 17.0}, {"id": "INV2500078", "code": "PCO03008", "name": "MEFAMED 500 MG TABLETS 10'S ", "batch": "141825", "exp": "2029-01-06", "unit": "แผง", "qty": 2.0}, {"id": "INV2600921", "code": "PCO03008", "name": "MEFAMED 500 MG TABLETS 10'S ", "batch": "DM250281", "exp": "2029-11-07", "unit": "แผง", "qty": 25.0}, {"id": "INV2600936", "code": "PCO03017", "name": "MELODIA TABLETS 21'S", "batch": "LF42477A", "exp": "2028-08-29", "unit": "BX", "qty": 2.0}, {"id": "INV2500269", "code": "PCO03022", "name": "MENTHOLATUM OINTMENT 28 G", "batch": "", "exp": "2029-05-01", "unit": "ขวด", "qty": 6.0}, {"id": "INV2500564", "code": "PCO03026", "name": "MEPTIN SYRUP 5 MCG/ 1 ML 60 ML", "batch": "245191", "exp": "2026-10-16", "unit": "ขวด", "qty": 2.0}, {"id": "INV2600982", "code": "PCO03029", "name": "MERCILON TABLETS 28'S", "batch": "C132667", "exp": "2028-06-30", "unit": "BX", "qty": 4.0}, {"id": "INV2500507", "code": "PCO03063", "name": "METFORMIN HYDROCHLORIDE GPO 500 MG TABLETS 10'S", "batch": "D670243", "exp": "2029-07-05", "unit": "แผง", "qty": 50.0}, {"id": "INV2500398", "code": "PCO03098", "name": "MICROGYNON 30 ED TABLET 28'S", "batch": "WEX58P", "exp": "2026-11-15", "unit": "BX", "qty": 1.0}, {"id": "INV2600906", "code": "PCO03101", "name": "MINIDOZ TABLETS 28'S", "batch": "LF42161A", "exp": "2027-08-30", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600826", "code": "PCO03103", "name": "MINNY TABLETS 21'S", "batch": "T257407", "exp": "2028-07-01", "unit": "BX", "qty": 1.0}, {"id": "INV2600856", "code": "PCO03103", "name": "MINNY TABLETS 21'S", "batch": "T257407", "exp": "2028-07-30", "unit": "BX", "qty": 1.0}, {"id": "INV2600890", "code": "PCO03103", "name": "MINNY TABLETS 21'S", "batch": "T257407", "exp": "2028-07-30", "unit": "BX", "qty": 2.0}, {"id": "INV2600987", "code": "PCO03104", "name": "MINNY TABLETS 28'S", "batch": "T262069A", "exp": "2030-02-11", "unit": "BX", "qty": 3.0}, {"id": "INV2600983", "code": "PCO03105", "name": "MINOZ TABLETS 28'S", "batch": "MZ601", "exp": "2030-01-09", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2601003", "code": "PCO03122", "name": "MM MILK OF MAGNESIA MINT SUSPENSION 240 ML", "batch": "356320", "exp": "2029-03-25", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500358", "code": "PCO03150", "name": "MUCIL 100 MG GRANULES 5 G", "batch": "", "exp": "2028-01-27", "unit": "ซอง", "qty": 30.0}, {"id": "INV2600979", "code": "PCO03207", "name": "MYDA-B CREAM 15 G", "batch": "186914", "exp": "2030-03-07", "unit": "หลอด", "qty": 3.0}, {"id": "INV2500362", "code": "PCO03234", "name": "MYSOVEN 100 MG GRANULES 5 G", "batch": "6021647", "exp": "2028-02-04", "unit": "ซอง", "qty": 60.0}, {"id": "INV2500446", "code": "PCO03237", "name": "N.L. DOXY 100 MG CAPSULES 10'S", "batch": "802352", "exp": "2028-02-18", "unit": "แผง", "qty": 2.0}, {"id": "INV2500491", "code": "PCO03271", "name": "NAPPY HIPPO CREAM  25 G", "batch": "24N01074", "exp": "2029-12-23", "unit": "หลอด", "qty": 2.0}, {"id": "INV2500363", "code": "PCO03280", "name": "NASIFED BPO 10'S.", "batch": "191309", "exp": "2028-10-30", "unit": "แผง", "qty": 10.0}, {"id": "INV2500381", "code": "PCO03436", "name": "NEOBUN-GEL PLASTER 7CMX10CM (COOL) 2'S", "batch": "", "exp": "2027-11-01", "unit": "ซอง", "qty": 17.0}, {"id": "INV2500364", "code": "PCO03437", "name": "NEOBUN PLASTER 10'S", "batch": "", "exp": "2027-10-07", "unit": "ซอง", "qty": 15.0}, {"id": "INV2500083", "code": "PCO03474", "name": "NEOTICA CAPSULE 20 MG 10'S", "batch": "B2501001", "exp": "2028-01-04", "unit": "BX", "qty": 3.0}, {"id": "INV2500105", "code": "PCO03479", "name": "NEOTICA BALM CREAM 60 G", "batch": "2501046", "exp": "2030-01-21", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500608", "code": "PCO03486", "name": "NEUROBION TABLETS 10'S", "batch": "246386", "exp": "2027-08-30", "unit": "แผง", "qty": 5.0}, {"id": "INV2500084", "code": "PCO03540", "name": "NICOMILD 2 MG GUM 9'S", "batch": "NJ406", "exp": "2026-12-26", "unit": "แผง", "qty": 2.0}, {"id": "INV2500401", "code": "PCO03555", "name": "NINAZOL 2% SHAMPOO 100 ML", "batch": "8550016", "exp": "2028-01-22", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500524", "code": "PCO03659", "name": "OBIMIN - AZ TABLETS 60'S", "batch": "OZ24N103", "exp": "2026-12-02", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500106", "code": "PCO03687", "name": "OMEPRAZOLE GPO 20 MG CAPSULES 10'S", "batch": "K675278", "exp": "2026-08-14", "unit": "แผง", "qty": 2.0}, {"id": "INV2500107", "code": "PCO03702", "name": "ONZET 200 MG/5 ML DRY SUSPENSION 15 ML", "batch": "83BCY", "exp": "2027-11-08", "unit": "BX", "qty": 1.0}, {"id": "INV2500418", "code": "PCO03740", "name": "OREDA R.O. ORANGE FLAVOUR POWDER 3.3 G", "batch": "9-3107", "exp": "2028-03-11", "unit": "ซอง", "qty": 6.0}, {"id": "INV2600865", "code": "PCO03740", "name": "OREDA R.O. ORANGE FLAVOUR POWDER 3.3 G", "batch": "9-3755", "exp": "2029-01-29", "unit": "ซอง", "qty": 200.0}, {"id": "INV2500566", "code": "PCO03764", "name": "OXE’CURE BODY ACNE SPRAY 50 ML", "batch": "PD0724078", "exp": "2027-07-25", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500280", "code": "PCO03774", "name": "OXYMET NASAL SPRAY 15 ML", "batch": "5180164", "exp": "2028-01-15", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500020", "code": "PCO03833", "name": "PARACAP 500 MG TABLETS 10'S", "batch": "", "exp": "2028-06-19", "unit": "แผง", "qty": 33.0}, {"id": "INV2500567", "code": "PCO03921", "name": "PHILO SOFT PLUS 50G.", "batch": "C709319", "exp": "2027-09-11", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500283", "code": "PCO03988", "name": "POLIDENT DENTURE ADHESIVE CREAM (FRESH MINT) 60 G", "batch": "364E", "exp": "2027-02-28", "unit": "หลอด", "qty": 5.0}, {"id": "INV2601002", "code": "PCO04050", "name": "PREME TABLETS 21'S", "batch": "2603003", "exp": "2031-05-06", "unit": "BX", "qty": 5.0}, {"id": "INV2600866", "code": "PCO04112", "name": "PROPOLIZ MOUTH SPRAY 15 ML", "batch": "EU16910", "exp": "2029-02-12", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500287", "code": "PCO04126", "name": "PROVAMED ACNE RETINOL-A GEL 10 G", "batch": "4041 211124", "exp": "2027-11-21", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500611", "code": "PCO04254", "name": "RHINOCORT AQUA 64 MCG NASAL SPRAY 120 SPRAYS", "batch": "CA449", "exp": "2026-08-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600867", "code": "PCO04316", "name": "ROXIFEN GEL 25 G", "batch": "8712010", "exp": "2028-11-13", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600870", "code": "PCO04324", "name": "ROYAL-D ELECTROLYTE BEVERAGE 25 G", "batch": "260562", "exp": "2029-02-25", "unit": "ซอง", "qty": 24.0}, {"id": "INV2500118", "code": "PCO04373", "name": "SARA 500 MG TABLETS 10'S (เม็ดกลม)", "batch": "", "exp": "2030-02-04", "unit": "แผง", "qty": 12.0}, {"id": "INV2500119", "code": "PCO04374", "name": "SARA FEVER & PAIN MEDICATION 500 MG 10'S (เม็ดรี)", "batch": "", "exp": "2030-03-03", "unit": "แผง", "qty": 15.0}, {"id": "INV2500120", "code": "PCO04375", "name": "SARA INFANT DROPS GRAPE FLAVOUR 15 ML", "batch": "2501001", "exp": "2030-01-15", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500121", "code": "PCO04385", "name": "SARA CHILDREN ORANGE 250 MG/5 ML SUSP. 60 ML", "batch": "B2502013A", "exp": "2028-02-14", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500293", "code": "PCO04466", "name": "SELSUN SHAMPOO 60 ML", "batch": "25920", "exp": "2028-01-25", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500123", "code": "PCO04471", "name": "SENOLAX TABLETS 20'S", "batch": "25S02007", "exp": "2028-01-14", "unit": "แผง", "qty": 2.0}, {"id": "INV2500612", "code": "PCO04510", "name": "SIDUOL CAPSULES 10'S", "batch": "24205", "exp": "2027-02-19", "unit": "แผง", "qty": 3.0}, {"id": "INV2500369", "code": "PCO04537", "name": "SINUFEN TABLETS 10'S", "batch": "141364", "exp": "2027-12-18", "unit": "แผง", "qty": 25.0}, {"id": "INV2500509", "code": "PCO04543", "name": "SKINOREN CREAM 30 G", "batch": "Y4C1", "exp": "2027-07-29", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500124", "code": "PCO04621", "name": "SOBELIN 5 MG CAPSULES 10'S", "batch": "8406003", "exp": "2028-01-25", "unit": "แผง", "qty": 48.0}, {"id": "INV2600860", "code": "PCO04687", "name": "STEI 16 MG TABLETS 10'S", "batch": "25S07016", "exp": "2028-12-27", "unit": "แผง", "qty": 1.0}, {"id": "INV2600828", "code": "PCO04746", "name": "SUCEE TABLETS 21'S", "batch": "T258465", "exp": "2030-08-01", "unit": "BX", "qty": 1.0}, {"id": "INV2600958", "code": "PCO04746", "name": "SUCEE TABLETS 21'S", "batch": "T259547", "exp": "2030-09-30", "unit": "BX", "qty": 2.0}, {"id": "INV2600829", "code": "PCO04747", "name": "SUCEE TABLETS 28'S", "batch": "T257403A", "exp": "2030-07-01", "unit": "BX", "qty": 2.0}, {"id": "INV2500407", "code": "PCO04779", "name": "SYNFONIA TABLETS 28'S", "batch": "LF35794A", "exp": "2026-05-01", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500464", "code": "PCO04792", "name": "NIPRO DISPOSABLE SYRINGE 10 ML", "batch": "", "exp": "2031-01-30", "unit": "อัน", "qty": 99.0}, {"id": "INV2500465", "code": "PCO04794", "name": "NIPRO DISPOSABLE SYRINGE 20 ML", "batch": "", "exp": "2029-10-30", "unit": "อัน", "qty": 42.0}, {"id": "INV2600960", "code": "PCO04794", "name": "NIPRO DISPOSABLE SYRINGE 20 ML", "batch": "25L28", "exp": "2030-11-30", "unit": "อัน", "qty": 50.0}, {"id": "INV2500449", "code": "PCO04795", "name": "NIPRO DISPOSABLE SYRINGE 3 ML", "batch": "", "exp": "2029-11-30", "unit": "อัน", "qty": 95.0}, {"id": "INV2500574", "code": "PCO04835", "name": "TANZARIL 100 MG TABLETS 10'S", "batch": "OJ008A", "exp": "2027-03-19", "unit": "แผง", "qty": 3.0}, {"id": "INV2500763", "code": "PCO04844", "name": "TAVIPEC CAPSULES 10'S", "batch": "4791", "exp": "2029-05-30", "unit": "แผง", "qty": 3.0}, {"id": "INV2500613", "code": "PCO04844", "name": "TAVIPEC CAPSULES 10'S", "batch": "4791", "exp": "2029-05-30", "unit": "แผง", "qty": 2.0}, {"id": "INV2500128", "code": "PCO04847", "name": "TC-MYCIN 500 CAPSULES 10'S", "batch": "292T", "exp": "2027-12-03", "unit": "BX", "qty": 3.0}, {"id": "INV2500004", "code": "PCO04861", "name": "TEMPRA DROPS GRAPE 100 MG/ 1 ML SYRUP 15 ML", "batch": "5A0652", "exp": "2027-01-01", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500012", "code": "PCO04903", "name": "TERCO-D เขียว 10'S", "batch": "814511", "exp": "2027-02-23", "unit": "แผง", "qty": 50.0}, {"id": "INV2500130", "code": "PCO04974", "name": "THROATSIL PLUS-ซอง 8'S.", "batch": "", "exp": "2026-12-17", "unit": "ซอง", "qty": 19.0}, {"id": "INV2500372", "code": "PCO04975", "name": "THROATSIL-CBS 100 60ML.", "batch": "KH501", "exp": "2028-01-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500666", "code": "PCO04987", "name": "TIFFY DEY TABLETS 4'S", "batch": "B2501032", "exp": "2030-01-30", "unit": "แผง", "qty": 24.0}, {"id": "INV2600947", "code": "PCO04987", "name": "TIFFY DEY TABLETS 4'S", "batch": "B2602036", "exp": "2031-02-16", "unit": "แผง", "qty": 25.0}, {"id": "INV2500302", "code": "PCO04991", "name": "TIFFYRUB OINTMENT 20 G", "batch": "", "exp": "2030-01-15", "unit": "ขวด", "qty": 5.0}, {"id": "INV2500301", "code": "PCO04994", "name": "TIFFYRUB OINTMENT 10 G", "batch": "", "exp": "2029-12-10", "unit": "ตลับ", "qty": 6.0}, {"id": "INV2500764", "code": "PCO05000", "name": "TIGERPLAST HIGH HEEL BUDDY กันรองเท้ากัด 9ชิ้น", "batch": "", "exp": "2030-02-03", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600852", "code": "PCO05054", "name": "TOFAGO TABLETS 10'S", "batch": "8019088", "exp": "2028-10-16", "unit": "แผง", "qty": 2.0}, {"id": "INV2600933", "code": "PCO05054", "name": "TOFAGO TABLETS 10'S", "batch": "9019006", "exp": "2029-02-24", "unit": "แผง", "qty": 3.0}, {"id": "INV2500306", "code": "PCO05112", "name": "TRINOLONE ORAL PASTE 1 G", "batch": "246130", "exp": "2029-10-17", "unit": "ซอง", "qty": 20.0}, {"id": "INV2500307", "code": "PCO05113", "name": "TRINOLONE ORAL PASTE 5 G", "batch": "256002", "exp": "2030-01-27", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600869", "code": "PCO05174", "name": "TYLENOL 500 MG TABLETS 10'S", "batch": "2523521", "exp": "2030-08-06", "unit": "แผง", "qty": 39.0}, {"id": "INV2600956", "code": "PCO05174", "name": "TYLENOL 500 MG TABLETS 10'S", "batch": "2623085", "exp": "2031-02-05", "unit": "แผง", "qty": 20.0}, {"id": "INV2600962", "code": "PCO05208", "name": "UNIREN SPRAY 60 ML", "batch": "MZ25202", "exp": "2028-11-20", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600938", "code": "PCO05208", "name": "UNIREN SPRAY 60 ML", "batch": "MZ2621", "exp": "2029-01-26", "unit": "ขวด", "qty": 1.0}, {"id": "INV2601001", "code": "PCO05208", "name": "UNIREN SPRAY 60 ML", "batch": "MZ2669", "exp": "2029-03-30", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500135", "code": "PCO05209", "name": "UNISON ENEMA FOR CHILDREN USE 10 CC", "batch": "PW2416", "exp": "2027-12-14", "unit": "ลูก", "qty": 10.0}, {"id": "INV2500136", "code": "PCO05210", "name": "UNISON ENEMA FOR ADULT USE 20 CC", "batch": "", "exp": "2028-01-21", "unit": "ลูก", "qty": 10.0}, {"id": "INV2500455", "code": "PCO05222", "name": "URINAL กระบอกปัสสาวะชาย", "batch": "", "exp": "2029-03-30", "unit": "อัน", "qty": 2.0}, {"id": "INV2500137", "code": "PCO05280", "name": "VESOPH (EYE - EAR DROPS) 5 ML.", "batch": "967182", "exp": "2027-12-14", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500310", "code": "PCO05347", "name": "VICKS VAPORUB 25 G", "batch": "", "exp": "2027-07-01", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500311", "code": "PCO05348", "name": "VICKS VAPORUB 50 G", "batch": "", "exp": "2027-05-01", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500312", "code": "PCO05349", "name": "VICKS VAPORUB 5 G", "batch": "", "exp": "2026-09-16", "unit": "ตลับ", "qty": 4.0}, {"id": "INV2600971", "code": "PCO05391", "name": "VISTRA ACEROLA CHERRY 1000 MG TABLETS 45'S", "batch": "DC.26003", "exp": "2028-11-26", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500474", "code": "PCO05393", "name": "VISTRA-ASTAXANTHIN 4 MG PLUS VITAMIN E 30'S", "batch": "DC24009", "exp": "2027-06-25", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500314", "code": "PCO05422", "name": "VISTRA GINKGO 120 MG 30'S", "batch": "DC24014", "exp": "2027-11-09", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500315", "code": "PCO05426", "name": "VISTRA GLUTA COMPLEX 800 PLUS TABLETS 30'S", "batch": "DC24046", "exp": "2027-10-24", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500766", "code": "PCO05461", "name": "VISTRA ZINC 15 MG CAPSULES 45'S", "batch": "DC25009", "exp": "2027-12-02", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500093", "code": "PCO05520", "name": "VIVIDRIN EYE DROPS 10 ML", "batch": "074", "exp": "2027-08-01", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500138", "code": "PCO05534", "name": "VOMITIL-M 10 MG TABLETS 10'S", "batch": "L250101", "exp": "2029-01-14", "unit": "แผง", "qty": 48.0}, {"id": "INV2500191", "code": "PCO05546", "name": "MANCLAMINE 156 DRY SYRUP 70 ML.", "batch": "1966801", "exp": "2027-07-14", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500743", "code": "PCO05603", "name": "YASMIN TABLETS 21'S", "batch": "KT0P2JF", "exp": "2026-11-23", "unit": "BX", "qty": 2.0}, {"id": "INV2500409", "code": "PCO05604", "name": "YAZ TABLETS 28'S", "batch": "KT0PCT2", "exp": "2027-02-23", "unit": "BX", "qty": 1.0}, {"id": "INV2500337", "code": "PCO05607", "name": "ZAM-BUK HR OINTMENT 18 G", "batch": "", "exp": "2026-05-20", "unit": "ตลับ", "qty": 5.0}, {"id": "INV2500336", "code": "PCO05609", "name": "ZAM-BUK HR OINTMENT 8 G", "batch": "", "exp": "2027-01-11", "unit": "ตลับ", "qty": 5.0}, {"id": "INV2600928", "code": "PCO05623", "name": "ZEMA CREAM 10 G", "batch": "185409", "exp": "2030-11-27", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600929", "code": "PCO05627", "name": "ZEMA LOTION 30 ML", "batch": "066104", "exp": "2030-01-28", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500422", "code": "PCO05692", "name": "ZYRTEC 10 MG TABLETS 10'S", "batch": "381639", "exp": "2028-10-31", "unit": "BX", "qty": 1.0}, {"id": "INV2500581", "code": "PCO05693", "name": "ZYRTEC 0.1 % ORAL SOLUTION 75 ML", "batch": "24G26Z", "exp": "2027-06-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500779", "code": "PCO05791", "name": "ยาน้ำแก้ไอมะแว้ง ตราไอยรา 60ml.(แดง)", "batch": "2026810", "exp": "2028-02-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500777", "code": "PCO05792", "name": "UECOF CD MIXTURE 120 ML", "batch": "016", "exp": "2027-02-21", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500726", "code": "PCO05857", "name": "29A OINTMENT 7.5 G", "batch": "A424049", "exp": "2029-10-28", "unit": "ขวด", "qty": 9.0}, {"id": "INV2500025", "code": "PCO05865", "name": "ยาน้ำแก้ร้อนในเขากุย อ้วยอันโอสถ ชนิดน้ำ 240 มล.", "batch": "03925", "exp": "2027-02-27", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500440", "code": "PCO06018", "name": "SOFFELL MOSQUITO REPELLENT LIQUIDSPRAY FLORAL 30ML", "batch": "", "exp": "2027-11-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600861", "code": "PCO06170", "name": "น้ำมันเขียวแม่กุหลาบ-เล็ก", "batch": "", "exp": "2028-11-17", "unit": "ขวด", "qty": 6.0}, {"id": "INV2500668", "code": "PCO06226", "name": "น้ำมันเหลืองสมถวิล-ใหญ่ 24CC.", "batch": "", "exp": "2027-04-01", "unit": "ขวด", "qty": 7.0}, {"id": "INV2500778", "code": "PCO06313", "name": "แป้งโยคีในรัศมีวงกลม 60 กรัม", "batch": "680314", "exp": "2028-03-06", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2600985", "code": "PCO06313", "name": "แป้งโยคีในรัศมีวงกลม 60 กรัม", "batch": "690422", "exp": "2028-04-21", "unit": "กระปุก", "qty": 6.0}, {"id": "INV2500669", "code": "PCO06381", "name": "ยาผงพิเศษ ตราร่มชูชีพ 3 ก.", "batch": "P125009", "exp": "2030-01-27", "unit": "ซอง", "qty": 23.0}, {"id": "INV2500382", "code": "PCO06425", "name": "TIGER BALM MEDICATED PLASTER 7CM x 10CM (COOL) 2'S", "batch": "", "exp": "2027-09-01", "unit": "ซอง", "qty": 21.0}, {"id": "INV2500383", "code": "PCO06427", "name": "TIGER BALM MEDICATED PLASTER-RD 7x10CM (WARM) 2'S", "batch": "", "exp": "2027-11-01", "unit": "ซอง", "qty": 24.0}, {"id": "INV2600863", "code": "PCO06438", "name": "พิมเสนน้ำตราโป๊ยเซียน 3 ซีซี", "batch": "", "exp": "2029-01-05", "unit": "ขวด", "qty": 5.0}, {"id": "INV2600972", "code": "PCO06438", "name": "พิมเสนน้ำตราโป๊ยเซียน 3 ซีซี", "batch": "FA00226", "exp": "2029-02-16", "unit": "ขวด", "qty": 36.0}, {"id": "INV2500323", "code": "PCO06440", "name": "พิมเสนน้ำตราโป๊ยเซียน (โรลออน) 5 ซีซี", "batch": "", "exp": "2028-01-11", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500535", "code": "PCO06499", "name": "ไม้เท้า 3ขาอย่างดี", "batch": "", "exp": "0000-00-00", "unit": "อัน", "qty": 1.0}, {"id": "INV2500797", "code": "PCO06514", "name": "ยากวาดตราใบโพธิ์ ชนิดเม็ด 10'S", "batch": "68012", "exp": "2028-02-28", "unit": "ซอง", "qty": 6.0}, {"id": "INV2500044", "code": "PCO06561", "name": "ยาอมแก้ไอตราตะขาบ 5 ตัว (รสสมุนไพร) แบบซอง", "batch": "", "exp": "2028-01-22", "unit": "ซอง", "qty": 54.0}, {"id": "INV2500794", "code": "PCO06583", "name": "ยาขมน้ำเต้าทอง ชนิดผงชง", "batch": "190924/1", "exp": "2027-09-19", "unit": "ซอง", "qty": 25.0}, {"id": "INV2500327", "code": "PCO06585", "name": "ยาขมน้ำเต้าทอง ชนิดเม็ด", "batch": "", "exp": "2027-11-12", "unit": "ซอง", "qty": 25.0}, {"id": "INV2500798", "code": "PCO06586", "name": "ยาขมชนิดเม็ดตราใบห่อ 70'S", "batch": "235", "exp": "2028-03-30", "unit": "กล่อง", "qty": 11.0}, {"id": "INV2500328", "code": "PCO06629", "name": "ยาดม ตราโป๊ยเซียน มาร์คทู 1'S", "batch": "", "exp": "2028-02-18", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600990", "code": "PCO06629", "name": "ยาดม ตราโป๊ยเซียน มาร์คทู 1'S", "batch": "AA01526", "exp": "2029-04-23", "unit": "หลอด", "qty": 6.0}, {"id": "INV2600840", "code": "PCO06659", "name": "ยาธาตุน้ำขาวตรากระต่ายบิน 200 มล.", "batch": "26A068", "exp": "2029-01-22", "unit": "ขวด", "qty": 22.0}, {"id": "INV2600838", "code": "PCO06660", "name": "ยาธาตุน้ำขาวตรากระต่ายบิน 50 มล.", "batch": "26A096", "exp": "2029-01-29", "unit": "ขวด", "qty": 9.0}, {"id": "INV2500518", "code": "PCO06667", "name": "ยาธาตุน้ำแดง จีพีโอ 180 มล.", "batch": "M670292", "exp": "2027-08-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500802", "code": "PCO06671", "name": "ยานัตถุ์หมอมี ชนิดผง 12 ก.", "batch": "25013", "exp": "2027-02-06", "unit": "ขวด", "qty": 5.0}, {"id": "INV2500650", "code": "PCO06765", "name": "ยาฟลอร่า พลัด ชนิดน้ำ 450 มล.", "batch": "", "exp": "2028-02-06", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500329", "code": "PCO06773", "name": "ยาสตรีเบนโล ชนิดน้ำ 180 มล.", "batch": "", "exp": "2027-12-12", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500331", "code": "PCO06784", "name": "ยาสตรีเล่งคุณสำหรับหลังคลอดบุตร สูตร 2 500 ซีซี", "batch": "", "exp": "2027-01-20", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500332", "code": "PCO06902", "name": "ยาหม่องตราถ้วยทอง 12 กรัม", "batch": "", "exp": "2030-02-11", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500303", "code": "PCO06912", "name": "TIGER BALM RED OINTMENT 10 G", "batch": "", "exp": "2028-11-14", "unit": "ขวด", "qty": 5.0}, {"id": "INV2500333", "code": "PCO06926", "name": "ยาหม่องน้ำตราถ้วยทอง 3 ซีซี", "batch": "", "exp": "2027-11-27", "unit": "ขวด", "qty": 5.0}, {"id": "INV2500795", "code": "PCO06946", "name": "ยาหวานน้ำเต้าทอง ชนิดผงชง", "batch": "130225/1", "exp": "2028-02-13", "unit": "ซอง", "qty": 4.0}, {"id": "INV2600842", "code": "PCO06977", "name": "GUMGIG PEAN 20'S", "batch": "690111", "exp": "2029-01-29", "unit": "กล่อง", "qty": 17.0}, {"id": "INV2500049", "code": "PCO06984", "name": "มังกรทอง ยาอมสมุนไพร รสบ๊วยเค็ม", "batch": "", "exp": "2027-02-17", "unit": "ขวด", "qty": 6.0}, {"id": "INV2500050", "code": "PCO06985", "name": "มังกรทอง ยาอมสมุนไพร รสมะนาว", "batch": "", "exp": "2027-02-17", "unit": "ขวด", "qty": 5.0}, {"id": "INV2500048", "code": "PCO06986", "name": "มังกรทอง ยาอมสมุนไพร รสมะแว้ง", "batch": "", "exp": "2028-01-08", "unit": "ขวด", "qty": 17.0}, {"id": "INV2500051", "code": "PCO06987", "name": "มังกรทอง ยาอมสมุนไพร รสเปลือกส้ม", "batch": "", "exp": "2027-02-17", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500040", "code": "PCO06989", "name": "ยาอมผสมมะแว้ง ตราไอยรา รสบ๊วย", "batch": "", "exp": "2028-02-17", "unit": "ซอง", "qty": 14.0}, {"id": "INV2600986", "code": "PCO07098", "name": "BENNETT VITAMIN E C& E FORMULA SOAP 130 G", "batch": "40019", "exp": "2031-06-19", "unit": "ก้อน", "qty": 1.0}, {"id": "INV2500204", "code": "PCO07276", "name": "เอทิล แอลกอฮอล์ 70 % ศิริบัญชา 180 มล.", "batch": "09750098", "exp": "2028-02-03", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500205", "code": "PCO07277", "name": "เอทิล แอลกอฮอล์ 70 % ศิริบัญชา 60 มล.", "batch": "17950018", "exp": "2028-02-10", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500699", "code": "PCO07278", "name": "HYDROGEN PEROXIDE 3% SIRIBUNCHA SOLUTION 60 ML", "batch": "", "exp": "2028-02-10", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500514", "code": "PCO07291", "name": "ยาแคปซูลขมิ้นชัน ตราอภัยภูเบศร 60'S", "batch": "1224031", "exp": "2027-11-13", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500813", "code": "PCO07300", "name": "ยาแก้ไอ มะขามป้อม อภัยภูเบศร 120 ML", "batch": "MF00625047", "exp": "2027-02-11", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500180", "code": "PCO07329", "name": "GASZYM TABLETS 10'S", "batch": "2401056", "exp": "2026-10-25", "unit": "แผง", "qty": 40.0}, {"id": "INV2500341", "code": "PCO07339", "name": "BIOZOLE 150 MG CAPSULE 1'S", "batch": "C24B073", "exp": "2027-11-30", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500559", "code": "PCO07351", "name": "M.P.OSOTH 15 (MELOXICAM)", "batch": "25051001", "exp": "2029-02-04", "unit": "กล่อง", "qty": 10.0}, {"id": "INV2600970", "code": "PCO07354", "name": "LONGMED PREGNANCY TEST CASSETTE แบบหยด", "batch": "CS7064", "exp": "2028-08-30", "unit": "กล่อง", "qty": 10.0}, {"id": "INV2500410", "code": "PCO07360", "name": "NORGESIC TABLETS 10'S", "batch": "246383", "exp": "2027-09-10", "unit": "แผง", "qty": 6.0}, {"id": "INV2500005", "code": "PCO07362", "name": "AMK 457 MG/5 ML SUSPENSION 70 ML", "batch": "06725A01", "exp": "2027-01-06", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600989", "code": "PCO07371", "name": "ยาดมพีเป๊กซ์", "batch": "CA00326", "exp": "2029-05-07", "unit": "อัน", "qty": 12.0}, {"id": "INV2600926", "code": "PCO07412", "name": "SYSTRAL CREAM 10 G", "batch": "26314", "exp": "2029-02-02", "unit": "กล่อง", "qty": 4.0}, {"id": "INV2500541", "code": "PCO07646", "name": "AMK 228 MG/5 ML SUSPENSION 70 ML", "batch": "07425B01", "exp": "2027-02-12", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500132", "code": "PCO07686", "name": "TIZINE SYRUP 60 ML", "batch": "17-364", "exp": "2028-02-06", "unit": "BT", "qty": 10.0}, {"id": "INV2500350", "code": "PCO07706", "name": "DIABEDERM 20% CREAM 35 G", "batch": "6801090", "exp": "2028-01-07", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500108", "code": "PCO07742", "name": "OTRIVIN CHILD 0.05% NASAL SPRAY 10 ML", "batch": "S49J", "exp": "2026-11-01", "unit": "BT", "qty": 1.0}, {"id": "INV2500031", "code": "PCO07743", "name": "ยาน้ำแก้ไอมะแว้งไล้ท์ ตราไอยรา 60 มล.", "batch": "", "exp": "2027-12-06", "unit": "BT", "qty": 1.0}, {"id": "INV2500032", "code": "PCO07744", "name": "ยาน้ำแก้ไอ ตราแป๊ะลี้ 60 ซีซี", "batch": "", "exp": "2028-01-21", "unit": "BT", "qty": 1.0}, {"id": "INV2600819", "code": "PCO07790", "name": "FANGO-BD CREAM 15 G", "batch": "6809466", "exp": "2028-09-01", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600848", "code": "PCO07796", "name": "MERTIGO 12 MG TABLET", "batch": "26M09003", "exp": "2029-01-17", "unit": "แผง", "qty": 10.0}, {"id": "INV2600949", "code": "PCO07824", "name": "ROWATINEX SOFT CAPSULES 10'S", "batch": "9138C", "exp": "2027-09-30", "unit": "แผง", "qty": 7.0}, {"id": "INV2500101", "code": "PCO07830", "name": "MUCOTIC 200 MG.", "batch": "68-991", "exp": "2028-02-03", "unit": "BX", "qty": 20.0}, {"id": "INV2500228", "code": "PCO07866", "name": "CLINOVIR-400 MG TABLETS 5'S", "batch": "1710563", "exp": "2029-10-23", "unit": "แผง", "qty": 5.0}, {"id": "INV2500179", "code": "PCO07949", "name": "GABAPENTIN GPO 100 MG CAPSULES 10'S", "batch": "k675388", "exp": "2027-11-11", "unit": "แผง", "qty": 5.0}, {"id": "INV2500367", "code": "PCO07963", "name": "RHINOTAPP TABLETS 10'S", "batch": "801005", "exp": "2028-01-03", "unit": "แผง", "qty": 9.0}, {"id": "INV2500580", "code": "PCO08003", "name": "ZIMVA 20 MG TABLETS 10'S", "batch": "L670867", "exp": "2027-10-11", "unit": "แผง", "qty": 5.0}, {"id": "INV2500579", "code": "PCO08005", "name": "ZIMVA 10 MG TABLETS 10'S", "batch": "L670555", "exp": "2027-07-17", "unit": "แผง", "qty": 10.0}, {"id": "INV2600909", "code": "PCO08141", "name": "OPSA-HIS STERILE EYE DROP 5 ML", "batch": "260031", "exp": "2029-04-01", "unit": "BX", "qty": 10.0}, {"id": "INV2500546", "code": "PCO08189", "name": "CEPHADOL TABLETS 25 MG 10'S", "batch": "D25061", "exp": "2029-02-05", "unit": "แผง", "qty": 17.0}, {"id": "INV2600941", "code": "PCO08203", "name": "CLINIVATE-N CREAM 15 G", "batch": "6901515", "exp": "2028-01-07", "unit": "หลอด", "qty": 4.0}, {"id": "INV2600955", "code": "PCO08213", "name": "MYMOL WHITE-BLUE 500 MG TABLETS 100'S", "batch": "198883", "exp": "2031-03-06", "unit": "กระปุก", "qty": 5.0}, {"id": "INV2500658", "code": "PCO08218", "name": "Pamperin CR.25G.", "batch": "24P01004", "exp": "2027-11-19", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500780", "code": "PCO08290", "name": "ยาน้ำแก้ไอโยคี บริษัทโยคี (1997) จำกัด 60 มล.", "batch": "04340093", "exp": "2026-09-16", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500033", "code": "PCO08290", "name": "ยาน้ำแก้ไอโยคี บริษัทโยคี (1997) จำกัด 60 มล.", "batch": "", "exp": "2027-02-10", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500801", "code": "PCO08369", "name": "ยาอุทัยหมอมี สูตร 2 60 มล.", "batch": "25005", "exp": "2027-02-24", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500716", "code": "PCO08371", "name": "Y-GINK GINKGO BILOBA EXTRACT TABLETS 30'S", "batch": "", "exp": "2027-12-02", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500249", "code": "PCO08503", "name": "HECIN LICE KILLER CREAM 20 G ครีมกำจัดเหาเฮซิน", "batch": "25002", "exp": "2027-02-18", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500515", "code": "PCO08510", "name": "ขมิ้นผงแท้ ตราโพธิ์แก้ว 8 g.", "batch": "", "exp": "0000-00-00", "unit": "ซอง", "qty": 100.0}, {"id": "INV2500704", "code": "PCO08562", "name": "BIO-OIL SKINCARE OIL 60 ML", "batch": "00022521", "exp": "2029-04-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500380", "code": "PCO08576", "name": "NEOBUN-GEL PLASTER 7CMX10CM (WARM) 2'S", "batch": "", "exp": "2027-11-27", "unit": "ซอง", "qty": 20.0}, {"id": "INV2500235", "code": "PCO08779", "name": "DERMEXCCEL 20% 30g", "batch": "405", "exp": "2027-10-09", "unit": "BX", "qty": 1.0}, {"id": "INV2500227", "code": "PCO08786", "name": "CLINOVIR-200 MG TABLETS 5'S", "batch": "1712912", "exp": "2029-12-06", "unit": "แผง", "qty": 5.0}, {"id": "INV2500229", "code": "PCO08788", "name": "CLINOVIR-800 MG TABLETS 5'S", "batch": "1801216", "exp": "2029-01-21", "unit": "แผง", "qty": 7.0}, {"id": "INV2500324", "code": "PCO08837", "name": "ยาแคปซูลเพชรสังฆาต ตราอภัยภูเบศร 70'S", "batch": "MB00324006", "exp": "2027-11-14", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500769", "code": "PCO08853", "name": "ยาแคปซูลบัวบก ตราอภัยภูเบศร 70'S", "batch": "MB00524005", "exp": "2027-09-10", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500177", "code": "PCO08903", "name": "FLAVORIN 100 MG TABLETS 10'S", "batch": "7242033", "exp": "2027-11-14", "unit": "แผง", "qty": 10.0}, {"id": "INV2500745", "code": "PCO08918", "name": "BIOFLOR 250 MG POWDER 10'S", "batch": "8635", "exp": "2027-09-30", "unit": "ซอง", "qty": 10.0}, {"id": "INV2500103", "code": "PCO08919", "name": "MYOPAS TABLETS 10'S", "batch": "9366709", "exp": "2028-11-23", "unit": "แผง", "qty": 88.0}, {"id": "INV2500448", "code": "PCO08980", "name": "SIXIME 100 MG CAPSULE 10'S", "batch": "1111598-1", "exp": "2027-01-30", "unit": "BX", "qty": 1.0}, {"id": "INV2500062", "code": "PCO08995", "name": "BUFENAC 25 MG TABLETS 10'S", "batch": "100635", "exp": "2029-11-15", "unit": "แผง", "qty": 98.0}, {"id": "INV2500238", "code": "PCO09065", "name": "EZERRA CLEANSER 150cc.", "batch": "4J01HP", "exp": "2027-09-01", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500482", "code": "PCO09078", "name": "RE-B FORTE TABLETS 10'S", "batch": "IB2427", "exp": "2026-12-06", "unit": "แผง", "qty": 2.0}, {"id": "INV2500133", "code": "PCO09113", "name": "TOLCHICINE 0.6 MG TABLETS 10'S", "batch": "8156001", "exp": "2028-02-06", "unit": "แผง", "qty": 10.0}, {"id": "INV2500610", "code": "PCO09149", "name": "PUDIN HARA SOFT CAPSULES 10'S", "batch": "BD3078", "exp": "2026-09-30", "unit": "แผง", "qty": 8.0}, {"id": "INV2500086", "code": "PCO09152", "name": "OMICAP-20 MG CAPSULES 10'S", "batch": "OMUH0238", "exp": "2026-04-01", "unit": "แผง", "qty": 7.0}, {"id": "INV2500543", "code": "PCO09237", "name": "ANAPRIL 5 MG TABLETS 10'S", "batch": "2500654", "exp": "2027-09-01", "unit": "แผง", "qty": 9.0}, {"id": "INV2500499", "code": "PCO09288", "name": "AMBES-10 MG TABLETS 10'S", "batch": "F675314", "exp": "2027-11-01", "unit": "แผง", "qty": 6.0}, {"id": "INV2500071", "code": "PCO09310", "name": "EMULAX M.O.M. SUSPENSION 240 ML", "batch": "", "exp": "2028-12-07", "unit": "BT", "qty": 3.0}, {"id": "INV2500722", "code": "PCO09365", "name": "PURICAS DRAGON'S BLOOD SCAR GEL 8 G", "batch": "2437BSG01", "exp": "2027-09-08", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500475", "code": "PCO09398", "name": "VISTRA-COENZYME Q10 30 MG 30'S", "batch": "DC24014", "exp": "2027-09-17", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600912", "code": "PCO09401", "name": "T.A.CREAM 0.02% 15 G", "batch": "26090005", "exp": "2029-02-16", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500656", "code": "PCO09442", "name": "NEO-PENOTRAN FORTE PESSARY 7'S", "batch": "240543", "exp": "2027-10-30", "unit": "BX", "qty": 1.0}, {"id": "INV2601000", "code": "PCO09442", "name": "NEO-PENOTRAN FORTE PESSARY 7'S", "batch": "260007", "exp": "2029-01-31", "unit": "BX", "qty": 1.0}, {"id": "INV2600830", "code": "PCO09469", "name": "LEFTOSE 30 MG TABLETS 10'S", "batch": "D25427", "exp": "2030-10-16", "unit": "แผง", "qty": 48.0}, {"id": "INV2600920", "code": "PCO09469", "name": "LEFTOSE 30 MG TABLETS 10'S", "batch": "D25427", "exp": "2030-10-16", "unit": "แผง", "qty": 50.0}, {"id": "INV2500352", "code": "PCO09578", "name": "DIFELENE 1% GEL 60 G", "batch": "2501040", "exp": "2028-01-30", "unit": "BX", "qty": 1.0}, {"id": "INV2500445", "code": "PCO09853", "name": "LONGMED MEDELAS ELASTIC BANDAGE 2\" X 5 YDS", "batch": "", "exp": "2029-07-30", "unit": "ม้วน", "qty": 10.0}, {"id": "INV2500285", "code": "PCO09969", "name": "PROVAMED ACNE SPOT GEL 10 G", "batch": "5001", "exp": "2028-02-14", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500460", "code": "PCO10090", "name": "ชุดตรวจสอบวันตกไข่ OVULATION TEST STRIP 5'S", "batch": "CS9045", "exp": "2027-07-30", "unit": "BX", "qty": 4.0}, {"id": "INV2500056", "code": "PCO10397", "name": "TOFLEX 500 MG CAPSULES 10'S", "batch": "8434001", "exp": "2028-01-24", "unit": "แผง", "qty": 10.0}, {"id": "INV2500055", "code": "PCO10407", "name": "MOTIDOM-M 10 MG TABLETS 10'S", "batch": "7189015", "exp": "2027-12-09", "unit": "แผง", "qty": 35.0}, {"id": "INV2500684", "code": "PCO10463", "name": "SENSI PLUS 100 ML", "batch": "139559", "exp": "2027-12-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600836", "code": "PCO10543", "name": "MAPLE FORTE TABLETS 1'S", "batch": "MA510", "exp": "2029-11-05", "unit": "กล่อง", "qty": 11.0}, {"id": "INV2500683", "code": "PCO10558", "name": "LACTACYD NATURAL CARE 60 ML", "batch": "EVH2574", "exp": "2027-11-07", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500671", "code": "PCO10559", "name": "Q-C LUBRICATING JELLY 50g.", "batch": "8719007", "exp": "2028-02-28", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500154", "code": "PCO10590", "name": "AZITHRO 250 MG CAPSULES 6'S", "batch": "83BLE", "exp": "2027-08-13", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500539", "code": "PCO10607", "name": "AEROTAMOL 100mcg.", "batch": "AT501B", "exp": "2027-01-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500405", "code": "PCO10633", "name": "SELFIDE SHAMPOO 60 ML", "batch": "7542195", "exp": "2027-12-09", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500812", "code": "PCO10667", "name": "POLIDENT DENTURE ADHESIVE CREAM (FRESH MINT) 20 G", "batch": "364H", "exp": "2027-02-28", "unit": "หลอด", "qty": 2.0}, {"id": "INV2500359", "code": "PCO10676", "name": "MUCIL 200 MG GRANULES 3 G", "batch": "8623005", "exp": "2028-01-23", "unit": "ซอง", "qty": 30.0}, {"id": "INV2600878", "code": "PCO10760", "name": "LONGMED PREGNANCY TEST STRIP ชนิดจุ่ม", "batch": "CS6067", "exp": "2028-07-30", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2600969", "code": "PCO10760", "name": "LONGMED PREGNANCY TEST STRIP ชนิดจุ่ม", "batch": "CS6067", "exp": "2028-07-30", "unit": "กล่อง", "qty": 10.0}, {"id": "INV2600993", "code": "PCO10813", "name": "ยาแก้ไอ ตราอาปาเช่ สูตรผสมมะขามป้อม 60 มล.", "batch": "034", "exp": "2028-05-05", "unit": "ขวด", "qty": 12.0}, {"id": "INV2600954", "code": "PCO10889", "name": "T.V.LONE LOTION 60 ML", "batch": "046943", "exp": "2030-04-11", "unit": "ขวด", "qty": 5.0}, {"id": "INV2600879", "code": "PCO10917", "name": "M-CIN SOLUTION 50 ML", "batch": "251234", "exp": "2028-12-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500495", "code": "PCO11035", "name": "อภัยภูเบศร สเปรย์กันยุงตะไคร้หอม 120 ml.", "batch": "", "exp": "2027-12-16", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600952", "code": "PCO11087", "name": "ONJEL 20 TABLETS 28'S", "batch": "ON602", "exp": "2030-01-13", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500565", "code": "PCO11139", "name": "MIFORMIN 850 MG 10'S", "batch": "2201599", "exp": "2029-09-12", "unit": "แผง", "qty": 25.0}, {"id": "INV2500508", "code": "PCO11169", "name": "MIGANA TABLETS 10'S", "batch": "9776634", "exp": "2027-05-03", "unit": "แผง", "qty": 5.0}, {"id": "INV2500489", "code": "PCO11190", "name": "MYSEPTIC MYBACIN LOZENGE WITH ZINC ORANGE 10'S", "batch": "", "exp": "2027-06-07", "unit": "ซอง", "qty": 36.0}, {"id": "INV2500657", "code": "PCO11205", "name": "O.B. PRO COMFORT-SUPER 8'S", "batch": "1664S4", "exp": "0000-00-00", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500077", "code": "PCO11499", "name": "MAGESTO-F TABLETS 10'S ", "batch": "246257", "exp": "2027-07-08", "unit": "แผง", "qty": 50.0}, {"id": "INV2500811", "code": "PCO11842", "name": "PERSKINDOL CLASSIC SPRAY 150 ML", "batch": "0615384", "exp": "2027-06-30", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500110", "code": "PCO11844", "name": "PERSKINDOL COOL SPRAY 250 ML", "batch": "0548944", "exp": "2027-05-01", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500437", "code": "PCO11851", "name": "RETEN SOLUTION 100 ML", "batch": "", "exp": "2028-01-20", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500490", "code": "PCO12050", "name": "MYBACIN THROAT MINT LOZENGE 10'S", "batch": "", "exp": "2026-12-24", "unit": "ซอง", "qty": 34.0}, {"id": "INV2500392", "code": "PCO12305", "name": "JUSTIMA TABLETS 21'S", "batch": "LF34738A", "exp": "2027-03-11", "unit": "แผง", "qty": 1.0}, {"id": "INV2500153", "code": "PCO12318", "name": "ATOZIN 250 MG CAPSULES 6'S", "batch": "AT502", "exp": "2028-01-09", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500150", "code": "PCO12755", "name": "AMK 156 MG/5 ML SUSPENSION 60 ML", "batch": "07724j01", "exp": "2026-10-02", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500339", "code": "PCO12790", "name": "AMBROCIN TABLETS", "batch": "141772", "exp": "2028-01-02", "unit": "แผง", "qty": 28.0}, {"id": "INV2500713", "code": "PCO12881", "name": "3M SOFT DISPOSABLE EAR PLUG 8'S", "batch": "", "exp": "2029-12-13", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500072", "code": "PCO12882", "name": "GABAREX 300 MG CAPSULES 10'S", "batch": "08725ad1", "exp": "2027-01-02", "unit": "แผง", "qty": 10.0}, {"id": "INV2500340", "code": "PCO12905", "name": "AVAFAST 180 MG TABLETS 10'S", "batch": "AE407", "exp": "2027-12-21", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500007", "code": "PCO13105", "name": "COKLAV 1000 MG TABLETS 10'S", "batch": "24DI54", "exp": "2026-04-28", "unit": "แผง", "qty": 2.0}, {"id": "INV2500761", "code": "PCO13108", "name": "RESPIMOL 0.1 MG. INHALER 1'S", "batch": "7502011", "exp": "2026-12-14", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500577", "code": "PCO13191", "name": "VENTOLIN EVOHALER 100 MCG. 200 DOSE", "batch": "9K2U", "exp": "2026-11-22", "unit": "เครื่อง", "qty": 1.0}, {"id": "INV2500538", "code": "PCO13218", "name": "ACTEWOUND SILICONE GEL SHEET 4x6 CM 2'S", "batch": "241125", "exp": "2029-10-30", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500289", "code": "PCO13220", "name": "PURICAS DRAGON'S BLOOD SCAR GEL 3 G", "batch": "2425BSG02", "exp": "2027-06-19", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600925", "code": "PCO13223", "name": "RITA TABLETS 28'S", "batch": "T258473", "exp": "2028-08-07", "unit": "แผง", "qty": 1.0}, {"id": "INV2600924", "code": "PCO13223", "name": "RITA TABLETS 28'S", "batch": "T25A608A", "exp": "2028-10-23", "unit": "แผง", "qty": 3.0}, {"id": "INV2500417", "code": "PCO13382", "name": "NASOL NEBULISER SPRAY 15 ML", "batch": "2501004", "exp": "2027-02-20", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500504", "code": "PCO13498", "name": "DETTOL 1000 ML ", "batch": "AGR332", "exp": "2027-11-30", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500245", "code": "PCO13632", "name": "FLUDIZOL 200 MG CAPSULES 5'S", "batch": "83BTS", "exp": "2027-10-17", "unit": "แผง", "qty": 10.0}, {"id": "INV2500010", "code": "PCO13673", "name": "ALLERNIX 10 MG TABLETS 10'S", "batch": "0292", "exp": "2028-01-28", "unit": "แผง", "qty": 2.0}, {"id": "INV2600834", "code": "PCO13760", "name": "B CO-ED TABLETS 100'S", "batch": "AK250791", "exp": "2027-10-31", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600884", "code": "PCO13899", "name": "VIBEE TABLETS 10'S", "batch": "T253167", "exp": "2028-03-20", "unit": "แผง", "qty": 9.0}, {"id": "INV2500436", "code": "PCO13925", "name": "REGENEZ HAIR TONIC 30 ML", "batch": "250113Z001", "exp": "2027-07-08", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500286", "code": "PCO13949", "name": "PROVAMED BABINI OINTMENT 50 G", "batch": "5001", "exp": "2027-01-14", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500320", "code": "PCO14021", "name": "ยาน้ำมันเหลืองสูตรไพลตราแม่กุหลาบ 20 ซีซี", "batch": "", "exp": "2028-01-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500589", "code": "PCO14086", "name": "ONCE DIALYZE 400 G ", "batch": "5A0011141", "exp": "2027-01-31", "unit": "กระป๋อง", "qty": 1.0}, {"id": "INV2600897", "code": "PCO14096", "name": "PURIDINE SIRIBUNCHA SOLUTION 15 CC", "batch": "09626003", "exp": "2029-01-12", "unit": "ขวด", "qty": 6.0}, {"id": "INV2600980", "code": "PCO14096", "name": "PURIDINE SIRIBUNCHA SOLUTION 15 CC", "batch": "096260014", "exp": "2029-04-16", "unit": "ขวด", "qty": 24.0}, {"id": "INV2600977", "code": "PCO14135", "name": "FANGO CREAM 15 G", "batch": "6812389", "exp": "2028-12-11", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500195", "code": "PCO14165", "name": "OPPLIN STERILE EYE WASH 100 ML", "batch": "2503031", "exp": "2030-04-03", "unit": "ขวด", "qty": 2.0}, {"id": "INV2600991", "code": "PCO14165", "name": "OPPLIN STERILE EYE WASH 100 ML", "batch": "2605076", "exp": "2031-05-15", "unit": "ขวด", "qty": 10.0}, {"id": "INV2500342", "code": "PCO14192", "name": "BROMHEX 8 MG TABLETS 10'S", "batch": "8066706", "exp": "2028-09-20", "unit": "แผง", "qty": 46.0}, {"id": "INV2500246", "code": "PCO14229", "name": "FOLIC (CPL) 5 MG TABLETS 10'S", "batch": "A3923", "exp": "2029-01-14", "unit": "แผง", "qty": 100.0}, {"id": "INV2600817", "code": "PCO14254", "name": "DEHECTA SUSPENSION 20 ML", "batch": "25DO3122", "exp": "2028-09-30", "unit": "ซอง", "qty": 15.0}, {"id": "INV2500435", "code": "PCO14265", "name": "DERMATIX ACNE SCAR 5 G", "batch": "3253", "exp": "2027-11-30", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600835", "code": "PCO14340", "name": "CETIRIZINE (MEDICPHARMA) 10 MG TABLETS 10'S", "batch": "AV250111", "exp": "2029-10-20", "unit": "แผง", "qty": 12.0}, {"id": "INV2600996", "code": "PCO14340", "name": "CETIRIZINE (MEDICPHARMA) 10 MG TABLETS 10'S", "batch": "AV260051", "exp": "2030-01-10", "unit": "แผง", "qty": 50.0}, {"id": "INV2600940", "code": "PCO14340", "name": "CETIRIZINE (MEDICPHARMA) 10 MG TABLETS 10'S", "batch": "AV260121", "exp": "2030-02-06", "unit": "แผง", "qty": 50.0}, {"id": "INV2500193", "code": "PCO14352", "name": "MANMOX-250 MG/5 ML ORANGE FLAVOR DRY SYRUP 60 ML", "batch": "7976737", "exp": "2028-10-17", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500114", "code": "PCO14378", "name": "PROPOLIZ LOZENGE 8'S", "batch": "", "exp": "2027-02-26", "unit": "ซอง", "qty": 2.0}, {"id": "INV2500335", "code": "PCO14380", "name": "สเปรย์แก้ไอ ตราตะขาบ 5 ตัว 20 มล.", "batch": "25002", "exp": "2027-02-25", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500241", "code": "PCO14494", "name": "Fiber Mate Daily ผงชง 60 กรัม", "batch": "FS806713", "exp": "2027-12-09", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600916", "code": "PCO14501", "name": "น้ำมันเขียวตราแม่มะลิ 24 มล", "batch": "26-0002", "exp": "2030-03-24", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500588", "code": "PCO14632", "name": "MANCLAMINE 228 DRY SYRUP 70 ML", "batch": "2186801", "exp": "2027-07-21", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500560", "code": "PCO14632", "name": "MANCLAMINE 228 DRY SYRUP 70 ML", "batch": "2186801", "exp": "2027-07-21", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500296", "code": "PCO14871", "name": "SOS PLUS ACNE PATCH แผ่นแปะสิว 12'S", "batch": "", "exp": "2027-11-10", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500614", "code": "PCO14875", "name": "TIGERPLAST CARIFIX WATERPROOF 10CMX1M 1'S", "batch": "", "exp": "2029-11-22", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500379", "code": "PCO14967", "name": "VICLOVIR CREAM 5 G", "batch": "712136", "exp": "2027-12-07", "unit": "หลอด", "qty": 8.0}, {"id": "INV2600967", "code": "PCO15000", "name": "HYATEAR EYE DROPS 0.3ML 20 UNITS", "batch": "HA2601", "exp": "2029-01-09", "unit": "กล่อง", "qty": 20.0}, {"id": "INV2500250", "code": "PCO15019", "name": "HIRUSCAR ANTI-ACNE ADVANCE SPOT GEL 4 G", "batch": "411", "exp": "2027-11-08", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600850", "code": "PCO15049", "name": "OREDA R.O. ORANGE FLAVOUR POWDER 5.5 G กล่อง50ซอง", "batch": "74-050", "exp": "2029-02-04", "unit": "ซอง", "qty": 33.0}, {"id": "INV2500256", "code": "PCO15073", "name": "LONGMED KLEAN MASK FOR KID WHITE 50'S", "batch": "", "exp": "2028-10-01", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500085", "code": "PCO15085", "name": "NOFLOX-400 NL TABLETS 10'S", "batch": "902314", "exp": "2029-02-11", "unit": "แผง", "qty": 5.0}, {"id": "INV2500305", "code": "PCO15204", "name": "TOMEI ANTI-ACNE CREAM 9 G", "batch": "24B03", "exp": "2027-11-21", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500074", "code": "PCO15261", "name": "GUTTRU DUAL PEPPERMINT 10ML", "batch": "", "exp": "2026-12-17", "unit": "ซอง", "qty": 12.0}, {"id": "INV2500270", "code": "PCO15310", "name": "METZODIN 0.05% NASAL SPRAY 10 ML", "batch": "25M12011", "exp": "2028-02-15", "unit": "ขวด", "qty": 3.0}, {"id": "INV2500003", "code": "PCO15317", "name": "HERZ TABLETS 28'S", "batch": "T24A533", "exp": "2026-10-24", "unit": "BX", "qty": 1.0}, {"id": "INV2600814", "code": "PCO15332", "name": "SUMIGRAN 50 MG TABLETS 6'S", "batch": "25P090", "exp": "2029-11-09", "unit": "แผง", "qty": 1.0}, {"id": "INV2500155", "code": "PCO15340", "name": "BELCID GERD SUSPENSION 10 ML", "batch": "", "exp": "2026-10-19", "unit": "ซอง", "qty": 1.0}, {"id": "INV2500434", "code": "PCO15347", "name": "DERMATIX WOUND CARE 20 G", "batch": "2024A30", "exp": "2027-01-30", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600976", "code": "PCO15353", "name": "COTREN 500 MG VAGINAL TABLETS 1'S", "batch": "T25A646", "exp": "2030-10-24", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600992", "code": "PCO15353", "name": "COTREN 500 MG VAGINAL TABLETS 1'S", "batch": "T25A646", "exp": "2030-10-24", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500590", "code": "PCO15360", "name": "ONCE RENAL 400 G MEDICAL FOOD [MILK FLAVOUR]", "batch": "5C7210669", "exp": "2027-03-03", "unit": "กระป๋อง", "qty": 1.0}, {"id": "INV2500202", "code": "PCO15427", "name": "ALBUMEN SHP TABLETS 30'S", "batch": "FAT25001", "exp": "2028-02-16", "unit": "กระป๋อง", "qty": 1.0}, {"id": "INV2500454", "code": "PCO15480", "name": "TUBIGRIP FEEL FREE PALM M", "batch": "", "exp": "0000-00-00", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500790", "code": "PCO15500", "name": "TUBIGRIP FEEL FREE KNEE L", "batch": "DN24055180", "exp": "0000-00-00", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500789", "code": "PCO15550", "name": "POLY-OPH EYE DROPS 10 ML", "batch": "20625", "exp": "2028-02-13", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500258", "code": "PCO15553", "name": "KLEANASAL ADAPTOR SYRINGE 2'S (จุกล้างจมูก 2 ชิ้น)", "batch": "", "exp": "2030-02-01", "unit": "BX", "qty": 3.0}, {"id": "INV2600837", "code": "PCO15553", "name": "KLEANASAL ADAPTOR SYRINGE 2'S (จุกล้างจมูก 2 ชิ้น)", "batch": "KN8012", "exp": "2031-01-30", "unit": "BX", "qty": 20.0}, {"id": "INV2600999", "code": "PCO15553", "name": "KLEANASAL ADAPTOR SYRINGE 2'S (จุกล้างจมูก 2 ชิ้น)", "batch": "KN8013", "exp": "2031-01-31", "unit": "BX", "qty": 10.0}, {"id": "INV2600945", "code": "PCO15559", "name": "ENSURE GOLD COFFEE 850 G", "batch": "1254265", "exp": "2027-07-20", "unit": "กระป๋อง", "qty": 1.0}, {"id": "INV2500800", "code": "PCO15609", "name": "อุทัยทิพย์ ตรากิเลน 15 ML", "batch": "250001", "exp": "2027-01-07", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500680", "code": "PCO15887", "name": "HI-VAN EYE SHIELD ข้างขวา", "batch": "", "exp": "2028-01-21", "unit": "ซอง", "qty": 5.0}, {"id": "INV2500679", "code": "PCO15888", "name": "HI-VAN EYE SHIELD ข้างซ้าย", "batch": "", "exp": "2028-02-12", "unit": "ซอง", "qty": 4.0}, {"id": "INV2500694", "code": "PCO15931", "name": "RHINOBUN PLASTER 10'S ", "batch": "", "exp": "2027-10-11", "unit": "ซอง", "qty": 16.0}, {"id": "INV2500373", "code": "PCO15958", "name": "THROATSIL-CBS 250 SYRUP 60 ML", "batch": "KT502", "exp": "2028-01-17", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500112", "code": "PCO16031", "name": "PROPOLIZ LOZENGE VIT C 8'S", "batch": "", "exp": "2027-02-14", "unit": "ซอง", "qty": 9.0}, {"id": "INV2500799", "code": "PCO16073", "name": "ยาเป่าคอซานจินซีกวาซวน 3 G", "batch": "TG24091", "exp": "2027-09-02", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500523", "code": "PCO16074", "name": "MYCARBON 10X10'S", "batch": "672039", "exp": "2026-04-19", "unit": "แผง", "qty": 7.0}, {"id": "INV2500476", "code": "PCO16083", "name": "BLACKMORES EXEC B' S TABLETS 30'S", "batch": "321034", "exp": "2027-06-08", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500457", "code": "PCO16093", "name": "CERTAINTY แผ่นรองซับ L-XL 10'S", "batch": "", "exp": "2027-12-14", "unit": "ห่อ", "qty": 1.0}, {"id": "INV2500531", "code": "PCO16101", "name": "SOS PLUS CO-ADHESIVE BANDAGE 2\"x5YDS", "batch": "", "exp": "2027-02-28", "unit": "ม้วน", "qty": 3.0}, {"id": "INV2500547", "code": "PCO16193", "name": "CERAVE RESURFACING RETINOL SERUM 30 ML", "batch": "54Y46F", "exp": "0000-00-00", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600988", "code": "PCO16239", "name": "OPSAR EYE LOTION 100 ML", "batch": "260651", "exp": "2029-06-11", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500810", "code": "PCO16397", "name": "EUGICA IVY SYRUP 20 SACHETS", "batch": "25A10D1", "exp": "2027-01-09", "unit": "ซอง", "qty": 8.0}, {"id": "INV2500501", "code": "PCO16422", "name": "ARCOXIA 120 MG TABLETS 1x5'S", "batch": "B116232", "exp": "2027-05-23", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500598", "code": "PCO16527", "name": "CLENA EX ANTI MELASMA 15 G", "batch": "C803359", "exp": "2028-03-17", "unit": "หลอด", "qty": 2.0}, {"id": "INV2500633", "code": "PCO16527", "name": "CLENA EX ANTI MELASMA 15 G", "batch": "C803362", "exp": "2028-03-27", "unit": "หลอด", "qty": 5.0}, {"id": "INV2600932", "code": "PCO16603", "name": "MYDA SOAP 80G", "batch": "032", "exp": "2029-01-30", "unit": "ก้อน", "qty": 1.0}, {"id": "INV2600849", "code": "PCO16603", "name": "MYDA SOAP 80G", "batch": "030", "exp": "2030-11-30", "unit": "ก้อน", "qty": 1.0}, {"id": "INV2500659", "code": "PCO16647", "name": "SALICIN PLUS SHAMPOO 60 ML", "batch": "SPA05", "exp": "2028-02-08", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500558", "code": "PCO16704", "name": "LYO SHAMPOO ANTI-HAIR LOSS 200 ML", "batch": "15082401", "exp": "2027-08-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500557", "code": "PCO16706", "name": "LYO HAIR TONIC ANTI-HAIR LOSS 30ML", "batch": "09102401", "exp": "2027-10-09", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600934", "code": "PCO16980", "name": "VENUZ ONE TABLETS 1'S", "batch": "VO505", "exp": "2027-07-26", "unit": "กล่อง", "qty": 9.0}, {"id": "INV2600981", "code": "PCO16980", "name": "VENUZ ONE TABLETS 1'S", "batch": "VO601", "exp": "2028-04-16", "unit": "กล่อง", "qty": 10.0}, {"id": "INV2600995", "code": "PCO17073", "name": "ATK WONDER COVID-19 (Nasal & Saliva) 1'S เขียว", "batch": "SM-G4289", "exp": "2027-06-11", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600910", "code": "PCO17082", "name": "FOTAGEL SUSPENSION 20 ML", "batch": "J25140", "exp": "2027-09-03", "unit": "ซอง", "qty": 11.0}, {"id": "INV2600968", "code": "PCO17377", "name": "LOBENATE INVIGORATE SKIN 20 G", "batch": "BNT03", "exp": "2029-01-12", "unit": "หลอด", "qty": 2.0}, {"id": "INV2600966", "code": "PCO17450", "name": "HEPATOLAC SOLUTION 15 ML (แบบซอง)", "batch": "2601002", "exp": "2029-02-23", "unit": "ซอง", "qty": 10.0}, {"id": "INV2500018", "code": "PCU00001", "name": "พลาสเตอร์ผ้า (1'S)", "batch": "50120013", "exp": "2028-01-14", "unit": "ชิ้น", "qty": 30.0}, {"id": "INV2500022", "code": "PCU00002", "name": "ก๊อซ_GAUZE PADS (2\"x2\") 5'S", "batch": "", "exp": "2028-01-06", "unit": "PACK 5", "qty": 95.0}, {"id": "INV2500023", "code": "PCU00003", "name": "ก๊อซ_GAUZE PADS (4\"x4\") 5'S", "batch": "", "exp": "2030-02-21", "unit": "PACK 5", "qty": 92.0}, {"id": "INV2500017", "code": "PCU00005", "name": "พลาสเตอร์ใส (1'S)", "batch": "4090341016", "exp": "2029-07-05", "unit": "ชิ้น", "qty": 76.0}, {"id": "INV2500035", "code": "PCU00007", "name": "ยาธาตุน้ำแดงแอลพี ตราเสือดาว 60 ML ", "batch": "", "exp": "2029-02-26", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500026", "code": "PCU00008", "name": "น้ำเกลือปากแคบ 60 ML (LPSALINE น้ำเงิน)", "batch": "", "exp": "2029-05-15", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500015", "code": "PCU00009", "name": "น้ำเกลือปากแคบ 500 ML (KLEAN&KARE เขียว)", "batch": "", "exp": "2030-02-01", "unit": "ขวด", "qty": 11.0}, {"id": "INV2500052", "code": "PCU00012", "name": "น้ำเกลือปากแคบ 500 ML (LPSALINE น้ำเงิน)", "batch": "", "exp": "2030-01-13", "unit": "ขวด", "qty": 4.0}, {"id": "INV2500146", "code": "PCU00013", "name": "AMOXICILLIN 500 (เขียวฟ้า)_SSP", "batch": "0523", "exp": "2029-02-21", "unit": "แผง", "qty": 24.0}, {"id": "INV2500147", "code": "PCU00014", "name": "AIR-X 120 MG", "batch": "01024L03", "exp": "2028-12-10", "unit": "แผง", "qty": 49.0}, {"id": "INV2500156", "code": "PCU00015", "name": "BERCLOMIN TABLETS 10'S", "batch": "41940", "exp": "2026-11-25", "unit": "แผง", "qty": 41.0}, {"id": "INV2500159", "code": "PCU00016", "name": "BROMCOLEX 8 MG", "batch": "25020001", "exp": "2030-01-15", "unit": "แผง", "qty": 98.0}, {"id": "INV2500160", "code": "PCU00017", "name": "CARBOMED SYRUP 250 MG / 60 ML", "batch": "680206", "exp": "2027-02-17", "unit": "กล่อง", "qty": 8.0}, {"id": "INV2500148", "code": "PCU00018", "name": "CEFEN 400 MG ", "batch": "A39317", "exp": "2028-01-21", "unit": "แผง", "qty": 10.0}, {"id": "INV2500164", "code": "PCU00019", "name": "CEFEN 600 MG", "batch": "A39248", "exp": "2028-01-16", "unit": "แผง", "qty": 28.0}, {"id": "INV2500163", "code": "PCU00020", "name": "CENCOPAN S 10 MG", "batch": "L38245", "exp": "2027-12-16", "unit": "แผง", "qty": 46.0}, {"id": "INV2500142", "code": "PCU00021", "name": "CPM 4 MG_AU", "batch": "3EA0016", "exp": "2029-01-04", "unit": "แผง", "qty": 25.0}, {"id": "INV2500187", "code": "PCU00024", "name": "KLEANPORE 1/2 INCH X 5 YARD", "batch": "", "exp": "2030-05-01", "unit": "กล่อง", "qty": 10.0}, {"id": "INV2500186", "code": "PCU00025", "name": "KLEANPORE 1 INCH X 5 YARD", "batch": "", "exp": "2030-04-01", "unit": "กล่อง", "qty": 11.0}, {"id": "INV2500189", "code": "PCU00026", "name": "KLEANTRANS 1/2 INCH X 5 YARD", "batch": "", "exp": "2030-04-01", "unit": "กล่อง", "qty": 7.0}, {"id": "INV2500188", "code": "PCU00027", "name": "KLEANTRANS 1 INCH X 5 YARD", "batch": "", "exp": "2030-05-01", "unit": "กล่อง", "qty": 8.0}, {"id": "INV2600978", "code": "PCU00030", "name": "MILTEAR 30'S X 1 ML (รายวัน)", "batch": "MS2503", "exp": "2028-11-14", "unit": "ห่อ", "qty": 1.0}, {"id": "INV2500099", "code": "PCU00031", "name": "MIRAFAC (mebeverine 135 mg) ", "batch": "24M13003", "exp": "2027-10-16", "unit": "แผง", "qty": 8.0}, {"id": "INV2500100", "code": "PCU00032", "name": "MOVENT TABLETS 10'S ", "batch": "25A231", "exp": "2030-01-29", "unit": "แผง", "qty": 49.0}, {"id": "INV2500102", "code": "PCU00033", "name": "MUCOTIC HD 600 MG.", "batch": "75-270", "exp": "2028-03-04", "unit": "ซอง", "qty": 47.0}, {"id": "INV2500117", "code": "PCU00035", "name": "RITYNE 10 MG TAB 10'S", "batch": "24080012", "exp": "2028-11-25", "unit": "แผง", "qty": 3.0}, {"id": "INV2500126", "code": "PCU00037", "name": "SONAP 275 MG TAB 10'S", "batch": "25S03001", "exp": "2028-01-08", "unit": "แผง", "qty": 1.0}, {"id": "INV2500127", "code": "PCU00038", "name": "แผ่นแปะปิดแผล SOS 10X10 CM (1 ชิ้น)", "batch": "", "exp": "2029-07-20", "unit": "ชิ้น", "qty": 10.0}, {"id": "INV2500366", "code": "PCU00042", "name": "PIP NASO SYR 60 ML (cetirizine)", "batch": "24025006", "exp": "2028-06-22", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500058", "code": "PCU00043", "name": "AIR-X 80 MG (รสส้ม)", "batch": "", "exp": "2030-01-06", "unit": "แผง", "qty": 9.0}, {"id": "INV2500057", "code": "PCU00044", "name": "AIR-X 80 MG (รสมิ้นท์)", "batch": "", "exp": "2029-09-12", "unit": "แผง", "qty": 8.0}, {"id": "INV2500065", "code": "PCU00045", "name": "CARBOTIN 500 MG TAB 10'S", "batch": "672063", "exp": "2028-05-20", "unit": "แผง", "qty": 9.0}, {"id": "INV2600871", "code": "PCU00045", "name": "CARBOTIN 500 MG TAB 10'S", "batch": "682139", "exp": "2029-09-09", "unit": "แผง", "qty": 20.0}, {"id": "INV2500360", "code": "PCU00050", "name": "MUFLEX 375 MG TAB 10'S", "batch": "8009013", "exp": "2027-02-18", "unit": "แผง", "qty": 7.0}, {"id": "INV2500139", "code": "PCU00056", "name": "MIRACID 20 MG CAP 10'S (แผง)", "batch": "2540004", "exp": "2027-07-08", "unit": "แผง", "qty": 4.0}, {"id": "INV2500378", "code": "PCU00057", "name": "VICLOVIR 400 MG TABLETS 10'S", "batch": "801224", "exp": "2029-01-30", "unit": "แผง", "qty": 7.0}, {"id": "INV2600851", "code": "PCU00058", "name": "TC-MYCIN 250 CAPSULES 10'S", "batch": "2754A", "exp": "2028-09-10", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2600899", "code": "PCU00058", "name": "TC-MYCIN 250 CAPSULES 10'S", "batch": "2754A", "exp": "2028-09-10", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500712", "code": "PCU00059", "name": "DOMINOX SUSPENSION 30 ML", "batch": "286801", "exp": "2027-07-03", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500365", "code": "PCU00060", "name": "PIP ALBEN 200 MG TABLETS 2'S", "batch": "24010004", "exp": "2028-07-24", "unit": "แผง", "qty": 32.0}, {"id": "INV2500091", "code": "PCU00061", "name": "TRIPNATOL FC-10 TAB 10'S", "batch": "802275", "exp": "2029-02-07", "unit": "แผง", "qty": 49.0}, {"id": "INV2500294", "code": "PCU00062", "name": "PERFECT WHIP CLEANSER (เขียว) 150 G", "batch": "4106HF", "exp": "2027-04-01", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500244", "code": "PCU00063", "name": "ไหมขัดฟัน 50 ชิ้น FLOSS-UPS DR.PHILLIPS", "batch": "", "exp": "2030-02-03", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500207", "code": "PCU00067", "name": "BANOCINORAL 1 G", "batch": "24316002", "exp": "2026-05-02", "unit": "ซอง", "qty": 44.0}, {"id": "INV2500200", "code": "PCU00072", "name": "ยาแคปซูลกลีบบัวแดง ตราอภัยภูเบศร 70'S", "batch": "HB00124005", "exp": "2027-01-19", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500242", "code": "PCU00073", "name": "FIT CDB (EFFER TAB 7'S)", "batch": "M04425", "exp": "2027-02-18", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500217", "code": "PCU00074", "name": "BLACKMORES BIO FOLIC TAB 90'S ", "batch": "321987", "exp": "2027-02-27", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500237", "code": "PCU00076", "name": "EUCERIN PH5 SENSITIVE SKIN FACIAL CLEANSER 100 ML", "batch": "B45244977", "exp": "2027-12-25", "unit": "ขวด", "qty": 2.0}, {"id": "INV2500292", "code": "PCU00079", "name": "SAZEROL SHAMPOO 100 ML", "batch": "25032003", "exp": "2028-02-19", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500231", "code": "PCU00082", "name": "CLOTRIMED LOTION 1% 13 ML", "batch": "670939", "exp": "2028-09-23", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500279", "code": "PCU00084", "name": "ONETOUCH CONDOM 52 MM 4'S", "batch": "", "exp": "2029-01-01", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500297", "code": "PCU00085", "name": "เครื่องวัดความดัน SOS รุ่น FT-C03-V", "batch": "241119", "exp": "2034-11-19", "unit": "เครื่อง", "qty": 1.0}, {"id": "INV2500319", "code": "PCU00086", "name": "เครื่องวัดความดัน YUWELL รุ่น YE660B", "batch": "SY240909", "exp": "0000-00-00", "unit": "เครื่อง", "qty": 1.0}, {"id": "INV2600880", "code": "PCU00087", "name": "MERTIGO 6 MG TABLETS 10'S", "batch": "25M08054", "exp": "2028-12-25", "unit": "แผง", "qty": 9.0}, {"id": "INV2500632", "code": "PCU00088", "name": "CELXIB 200 MG (1 แผง)", "batch": "2NV2408", "exp": "2027-11-09", "unit": "แผง", "qty": 10.0}, {"id": "INV2500414", "code": "PCU00089", "name": "ETOMED 90 MG (แบ่ง 5 เม็ด)", "batch": "135547", "exp": "2027-08-19", "unit": "PACK 5", "qty": 7.0}, {"id": "INV2500415", "code": "PCU00090", "name": "FURANO DENTURE CLEANSING TABLETS 24'S ", "batch": "DF05", "exp": "2029-06-04", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500423", "code": "PCU00091", "name": "ชุดทำแผลปลอดเชื้อ DRESSET", "batch": "", "exp": "2027-07-19", "unit": "SET", "qty": 2.0}, {"id": "INV2500425", "code": "PCU00092", "name": "COOLING GEL PATCH FOR CHILD 1'S", "batch": "BL20240116D", "exp": "2028-04-27", "unit": "ชิ้น", "qty": 18.0}, {"id": "INV2500426", "code": "PCU00093", "name": "COOLING GEL PATCH FOR ADULT 1'S", "batch": "BL20240116D", "exp": "2028-04-26", "unit": "ชิ้น", "qty": 17.0}, {"id": "INV2500439", "code": "PCU00095", "name": "SOFFELL MOSQUITO REPELLENT LOTION FRESH 60ML", "batch": "", "exp": "2027-11-01", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500601", "code": "PCU00096", "name": "ALLORA SYR 60 ML (desloratadine)", "batch": "YV2501", "exp": "2028-03-03", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500442", "code": "PCU00096", "name": "ALLORA SYR 60 ML (desloratadine)", "batch": "YV2501", "exp": "2028-03-03", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600961", "code": "PCU00096", "name": "ALLORA SYR 60 ML (desloratadine)", "batch": "YV2601", "exp": "2029-01-13", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500452", "code": "PCU00097", "name": "TUBIGRIP FEEL FREE KNEE XL", "batch": "", "exp": "0000-00-00", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500470", "code": "PCU00101", "name": "NEXTHEALTH MASK (BLACK 50'S)", "batch": "", "exp": "2030-01-12", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500463", "code": "PCU00102", "name": "MAMARINE PROFIBER 60 G", "batch": "9072", "exp": "2027-01-16", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500483", "code": "PCU00103", "name": "SMECTA POWDER 3 G (1 ซอง)", "batch": "C57639", "exp": "2027-05-30", "unit": "ซอง", "qty": 5.0}, {"id": "INV2500548", "code": "PCU00106", "name": "CERAVE SA SMOOTHING CLEANSER 236 ML", "batch": "74Y900", "exp": "0000-00-00", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500552", "code": "PCU00107", "name": "FIT I-CAL+ TAB 30'S", "batch": "M03125", "exp": "2027-02-03", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2500570", "code": "PCU00110", "name": "PURICAS INTENSIVE SCAR GEL 8 G ", "batch": "2505DDA02", "exp": "2028-01-31", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500578", "code": "PCU00111", "name": "XPERT ALLIUM + DRAGON'S BLOOD 10 G", "batch": "XTM01", "exp": "2027-12-12", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500573", "code": "PCU00112", "name": "STARTRIL-S 1500 SACHET 10'S", "batch": "70137", "exp": "2027-01-15", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500525", "code": "PCU00114", "name": "RHINOTAPE POROUS ZINC OXIDE TAPE 1\"X10YD", "batch": "", "exp": "2027-12-30", "unit": "ม้วน", "qty": 12.0}, {"id": "INV2500510", "code": "PCU00117", "name": "SOS PLUS กันน้ำ (T 9x15cm/2\"x4\")", "batch": "", "exp": "2029-09-09", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500498", "code": "PCU00118", "name": "SOS PLUS กันน้ำ (T 3\"x3\")", "batch": "", "exp": "2029-11-09", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500527", "code": "PCU00119", "name": "SOS PLUS ผ้าก๊อซ (S2 6x7 CM)", "batch": "", "exp": "2029-11-09", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500528", "code": "PCU00121", "name": "SOS PLUS ผ้าก๊อซ (M 4x7 CM)", "batch": "", "exp": "2029-12-09", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500530", "code": "PCU00122", "name": "SOS PLUS CLEAR COLOR PLASTER (PC1 1.9x7.2CM)", "batch": "", "exp": "2029-11-09", "unit": "กล่อง", "qty": 2.0}, {"id": "INV2500532", "code": "PCU00124", "name": "SOS PLUS EYE PAD แผ่นปิดตา 2'S", "batch": "", "exp": "2029-12-09", "unit": "ซอง", "qty": 9.0}, {"id": "INV2500551", "code": "PCU00127", "name": "ETOMED 120 MG (แบ่ง 5 เม็ด)", "batch": "137031", "exp": "2027-09-17", "unit": "PACK 5", "qty": 6.0}, {"id": "INV2500592", "code": "PCU00128", "name": "น้ำเกลือปากกว้าง 1000 ML (TNP ส้ม)", "batch": "", "exp": "2030-02-07", "unit": "ขวด", "qty": 8.0}, {"id": "INV2500593", "code": "PCU00130", "name": "NORCA TABLETS (1'S)", "batch": "E21024007", "exp": "2027-11-30", "unit": "เม็ด", "qty": 46.0}, {"id": "INV2500751", "code": "PCU00131", "name": "GLUCOTRIL 1500 MG POWDER (30 ซอง)", "batch": "250102", "exp": "2028-01-02", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500605", "code": "PCU00136", "name": "EMULAX BISACODYL TABLETS (10เม็ด)", "batch": "", "exp": "2029-01-30", "unit": "PACK 10", "qty": 10.0}, {"id": "INV2500618", "code": "PCU00137", "name": "น้ำเกลือปากกว้าง 1000 ML (GHP ฟ้า)", "batch": "", "exp": "2030-03-17", "unit": "ขวด", "qty": 60.0}, {"id": "INV2600984", "code": "PCU00137", "name": "น้ำเกลือปากกว้าง 1000 ML (GHP ฟ้า)", "batch": "2605350", "exp": "2031-05-22", "unit": "ขวด", "qty": 10.0}, {"id": "INV2500619", "code": "PCU00138", "name": "น้ำเกลือปากกว้าง 500 ML (GHP ฟ้า)", "batch": "", "exp": "2030-02-11", "unit": "ขวด", "qty": 15.0}, {"id": "INV2500624", "code": "PCU00139", "name": "หม้อนอน_พลาสติก", "batch": "", "exp": "0000-00-00", "unit": "อัน", "qty": 1.0}, {"id": "INV2500625", "code": "PCU00140", "name": "หม้อนอน_สแตนเลส", "batch": "", "exp": "0000-00-00", "unit": "อัน", "qty": 1.0}, {"id": "INV2500621", "code": "PCU00141", "name": "Sumikko ผ้าอ้อมผู้ใหญ่_กางเกง 10'S (M 28\"-44\")", "batch": "", "exp": "2027-11-29", "unit": "แพ็ค", "qty": 1.0}, {"id": "INV2500623", "code": "PCU00143", "name": "Sumikko ผ้าอ้อมผู้ใหญ่_กางเกง 10'S (XL 46\"-64\")", "batch": "", "exp": "2027-03-20", "unit": "แพ็ค", "qty": 1.0}, {"id": "INV2500620", "code": "PCU00144", "name": "Certainty ผ้าอ้อมผู้ใหญ่_กางเกง 30'S (L 40\"-55\")", "batch": "", "exp": "2027-11-29", "unit": "แพ็ค", "qty": 1.0}, {"id": "INV2500626", "code": "PCU00145", "name": "ตลับใส่ยา 7 ช่อง", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 2.0}, {"id": "INV2500627", "code": "PCU00146", "name": "ตลับใส่ยา 4 ช่อง", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 2.0}, {"id": "INV2500628", "code": "PCU00147", "name": "กล่องตัดยา", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 2.0}, {"id": "INV2500631", "code": "PCU00148", "name": "BLUE PAD GEL แผ่นรองซับ 10'S", "batch": "", "exp": "0000-00-00", "unit": "แพ็ค", "qty": 1.0}, {"id": "INV2500651", "code": "PCU00149", "name": "FOBAN CREAM 15 G", "batch": "1092A405", "exp": "2027-10-30", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500655", "code": "PCU00150", "name": "La Roche-Posay CICAPLAST BAUME B5+ 15 ML", "batch": "", "exp": "0000-00-00", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500637", "code": "PCU00151", "name": "AXCEL FUSIDIC ACID-B CREAM 5 G", "batch": "B2408051A", "exp": "2027-08-01", "unit": "หลอด", "qty": 1.0}, {"id": "INV2500647", "code": "PCU00153", "name": "DUODERM CGF 4\"X4\" (1 ชิ้น)", "batch": "", "exp": "2029-05-30", "unit": "ชิ้น", "qty": 5.0}, {"id": "INV2500682", "code": "PCU00156", "name": "ENSURE GOLD (ช็อกโกแลต 850 G)", "batch": "056051", "exp": "2027-03-25", "unit": "กระป๋อง", "qty": 1.0}, {"id": "INV2500721", "code": "PCU00157", "name": "COLD HOT PAD (3M NEXCARE เล็ก 12x10 CM)", "batch": "56741B2011", "exp": "2027-05-13", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500724", "code": "PCU00158", "name": "COLD HOT PAD (T-CARE ใหญ่ 25x10 CM)", "batch": "110225", "exp": "2030-02-11", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500728", "code": "PCU00159", "name": "ARM SLING size m (CANTON)", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 1.0}, {"id": "INV2500717", "code": "PCU00162", "name": "HAPPY NOZ (GREEN FORMULA)", "batch": "HNVR-K-T-241214", "exp": "2027-02-19", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500727", "code": "PCU00163", "name": "HIE BABY POWDER", "batch": "2324", "exp": "2027-07-22", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500685", "code": "PCU00164", "name": "ยาดมหงส์ไทย (สีขาว 1 oz)", "batch": "", "exp": "2027-10-13", "unit": "กระปุก", "qty": 9.0}, {"id": "INV2500674", "code": "PCU00165", "name": "ยาดมหงส์ไทย (สีเขียว 1 oz)", "batch": "", "exp": "2028-03-02", "unit": "กระปุก", "qty": 21.0}, {"id": "INV2500675", "code": "PCU00166", "name": "ยาดมหงส์ไทย (สีเขียว 2 oz)", "batch": "", "exp": "2027-12-08", "unit": "กระปุก", "qty": 3.0}, {"id": "INV2500686", "code": "PCU00166", "name": "ยาดมหงส์ไทย (สีเขียว 2 oz)", "batch": "", "exp": "2027-12-08", "unit": "กระปุก", "qty": 12.0}, {"id": "INV2500703", "code": "PCU00167", "name": "AMK 625 MG TABLETS 10'S", "batch": "04924L02", "exp": "2027-12-02", "unit": "แผง", "qty": 2.0}, {"id": "INV2500676", "code": "PCU00168", "name": "แปรงสีฟันสำหรับคนจัดฟัน DENTAL PRO V-TRIM", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 2.0}, {"id": "INV2500677", "code": "PCU00169", "name": "COLD HOT PAD (LONGMED เล็ก 12x10 CM)", "batch": "CH8009", "exp": "2029-12-30", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500678", "code": "PCU00170", "name": "ARM SLING size m (JASMINE)", "batch": "", "exp": "2027-08-01", "unit": "ชิ้น", "qty": 2.0}, {"id": "INV2500681", "code": "PCU00171", "name": "BACK SUPPORT size M (J-MAX)", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 1.0}, {"id": "INV2500697", "code": "PCU00173", "name": "สำลีก้านหัวเล็ก 100'S (SOSOFF)", "batch": "", "exp": "0000-00-00", "unit": "ถุง", "qty": 2.0}, {"id": "INV2500698", "code": "PCU00174", "name": "สำลีก้านหัวใหญ่ 100'S (รถพยาบาล)", "batch": "", "exp": "2030-01-10", "unit": "ถุง", "qty": 2.0}, {"id": "INV2500701", "code": "PCU00175", "name": "ที่ดูดน้ำมูก (CANTON)", "batch": "", "exp": "0000-00-00", "unit": "ชิ้น", "qty": 1.0}, {"id": "INV2500700", "code": "PCU00176", "name": "ที่ดูดน้ำมูก (NIKO-NIKO)", "batch": "", "exp": "2030-02-18", "unit": "ชิ้น", "qty": 1.0}, {"id": "INV2500709", "code": "PCU00177", "name": "CLOXA FORTE 250 (DRY SYRUP) 60 ML", "batch": "7611004", "exp": "2026-12-17", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500708", "code": "PCU00178", "name": "CLOXA 125 (DRY SYRUP) 60 ML", "batch": "8609001", "exp": "2027-01-06", "unit": "ขวด", "qty": 1.0}, {"id": "INV2500729", "code": "PCU00179", "name": "ไม้เท้า ก้านร่ม", "batch": "", "exp": "0000-00-00", "unit": "อัน", "qty": 1.0}, {"id": "INV2500734", "code": "PCU00181", "name": "สำลีก้อน 40 G (รถพยาบาล)", "batch": "", "exp": "2030-02-05", "unit": "ห่อ", "qty": 2.0}, {"id": "INV2600907", "code": "PCU00183", "name": "สำลีก้อน 20 G (รถพยาบาล)", "batch": "SL-26C01KY09", "exp": "2031-03-09", "unit": "ห่อ", "qty": 1.0}, {"id": "INV2600948", "code": "PCU00183", "name": "สำลีก้อน 20 G (รถพยาบาล)", "batch": "SL-26D01Y30", "exp": "2031-04-30", "unit": "ห่อ", "qty": 2.0}, {"id": "INV2500730", "code": "PCU00185", "name": "ตาข่ายปิดแผล 10x10CM (SOS PLUS)", "batch": "", "exp": "2029-07-20", "unit": "ชิ้น", "qty": 10.0}, {"id": "INV2500731", "code": "PCU00186", "name": "ตาข่ายปิดแผล 10x10CM (ฺBACTIGRAS)", "batch": "", "exp": "2027-09-01", "unit": "ชิ้น", "qty": 10.0}, {"id": "INV2500737", "code": "PCU00187", "name": "NEOPLAST-S (ฺBX)", "batch": "50120013", "exp": "2028-01-14", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500738", "code": "PCU00188", "name": "NEOPLAST CLEAR (ฺBX)", "batch": "4090341016", "exp": "2029-07-05", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500741", "code": "PCU00189", "name": "TIGERPLAST (ฺBX)", "batch": "24154392", "exp": "2029-11-18", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500740", "code": "PCU00189", "name": "TIGERPLAST (ฺBX)", "batch": "25014417", "exp": "2030-01-31", "unit": "กล่อง", "qty": 3.0}, {"id": "INV2500739", "code": "PCU00190", "name": "TENSOPLAST (ฺBX)", "batch": "2501", "exp": "2028-01-03", "unit": "กล่อง", "qty": 1.0}, {"id": "INV2500754", "code": "PCU00192", "name": "กระเป๋าน้ำร้อน (ใหญ่)", "batch": "", "exp": "2029-11-30", "unit": "อัน", "qty": 1.0}, {"id": "INV2500765", "code": "PCU00197", "name": "TYLENOL (กระปุก 50'S)", "batch": "", "exp": "2030-01-15", "unit": "กระปุก", "qty": 1.0}, {"id": "INV2600844", "code": "PCU00198", "name": "TYLENOL (กระปุก 100'S)", "batch": "2623027", "exp": "2031-01-16", "unit": "กระปุก", "qty": 2.0}, {"id": "INV2500772", "code": "PCU00199", "name": "CONCEPT ANTI-MELASMA CREAM 12 G", "batch": "24CMP03", "exp": "2027-12-12", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600872", "code": "PCU00204", "name": "แผ่นแปะสิว CURESYS 18'S", "batch": "TQ250601", "exp": "2028-06-10", "unit": "ซอง", "qty": 11.0}, {"id": "INV2600882", "code": "PCU00206", "name": "STELLA BODY SPRAY PLUS 60 ML", "batch": "STB02", "exp": "2028-10-20", "unit": "หลอด", "qty": 1.0}, {"id": "INV2600901", "code": "PCU00209", "name": "สําลีกัานไม้ 5 ชิ้น", "batch": "JM2604010030-01", "exp": "2028-04-01", "unit": "ห่อ", "qty": 49.0}, {"id": "INV2600931", "code": "PCU00210", "name": "EUCERIN PH5 SENSITIVE SKIN FACIAL CLEANSER 400 ML", "batch": "518113175P", "exp": "2028-04-28", "unit": "ขวด", "qty": 1.0}, {"id": "INV2600957", "code": "PCU00211", "name": "RHINOPLASTIC CLEAR (BX)", "batch": "20251202", "exp": "2030-12-04", "unit": "BX", "qty": 2.0}];
+
+// Standalone storage wrapper backed by the browser's localStorage,
+// so this file works fully offline when opened directly (no Claude needed).
+// Data is saved only on this device/browser.
+const storage = {
+  async get(key){
+    try{
+      const v = localStorage.getItem(key);
+      if(v === null) return null;
+      return { key, value: v };
+    }catch(e){
+      return null;
+    }
+  },
+  async set(key, value){
+    try{
+      localStorage.setItem(key, value);
+      return { key, value };
+    }catch(e){
+      return null;
+    }
+  }
+};
+
+const TODAY = new Date('2026-07-14T00:00:00');
+const STORAGE_KEY = 'inventory-qty-v1';
+const NOTES_STORAGE_KEY = 'inventory-notes-v1';
+const CHECKED_STORAGE_KEY = 'inventory-checked-v1';
+const EXTRA_STORAGE_KEY = 'inventory-extra-items-v1';
+const DELETED_STORAGE_KEY = 'inventory-deleted-ids-v1';
+
+let qtyMap = {}; // id -> current qty
+let notesMap = {}; // id -> note text (e.g. lot/expiry correction)
+let checkedMap = {}; // id -> ISO timestamp of when it was verified on shelf
+let extraItems = []; // items added by the user, same shape as BASE_ITEMS
+let deletedIds = new Set(); // ids removed by the user (hidden, not mutated in place)
+let saveTimer = null;
+let noteSaveTimer = null;
+let checkedSaveTimer = null;
+let currentFilter = 'unchecked';
+let currentSort = 'code';
+let searchTerm = '';
+
+function getAllItems(){
+  return BASE_ITEMS.concat(extraItems).filter(it => !deletedIds.has(it.id));
+}
+
+async function loadQty(){
+  try{
+    const res = await storage.get(STORAGE_KEY);
+    if(res && res.value){
+      qtyMap = JSON.parse(res.value);
+    }
+  }catch(e){
+    qtyMap = {};
+  }
+  // fill in any missing ids from base data (new items not yet saved)
+  let changed = false;
+  BASE_ITEMS.forEach(it => {
+    if(!(it.id in qtyMap)){
+      qtyMap[it.id] = it.qty;
+      changed = true;
+    }
+  });
+  if(changed) scheduleSave(false);
+}
+
+function scheduleSave(showToast){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await storage.set(STORAGE_KEY, JSON.stringify(qtyMap));
+      if(showToast) showSavedToast();
+    }catch(e){
+      showSavedToast('บันทึกไม่สำเร็จ ลองอีกครั้ง');
+    }
+  }, 450);
+}
+
+async function loadNotes(){
+  try{
+    const res = await storage.get(NOTES_STORAGE_KEY);
+    if(res && res.value){
+      notesMap = JSON.parse(res.value);
+    }
+  }catch(e){
+    notesMap = {};
+  }
+}
+
+function scheduleNoteSave(showToast){
+  if(noteSaveTimer) clearTimeout(noteSaveTimer);
+  noteSaveTimer = setTimeout(async () => {
+    try{
+      await storage.set(NOTES_STORAGE_KEY, JSON.stringify(notesMap));
+      if(showToast) showSavedToast('บันทึกหมายเหตุแล้ว');
+    }catch(e){
+      showSavedToast('บันทึกหมายเหตุไม่สำเร็จ');
+    }
+  }, 500);
+}
+
+async function loadChecked(){
+  try{
+    const res = await storage.get(CHECKED_STORAGE_KEY);
+    if(res && res.value){
+      checkedMap = JSON.parse(res.value);
+    }
+  }catch(e){
+    checkedMap = {};
+  }
+}
+
+function scheduleCheckedSave(showToast, text){
+  if(checkedSaveTimer) clearTimeout(checkedSaveTimer);
+  checkedSaveTimer = setTimeout(async () => {
+    try{
+      await storage.set(CHECKED_STORAGE_KEY, JSON.stringify(checkedMap));
+      if(showToast) showSavedToast(text || 'บันทึกแล้ว');
+    }catch(e){
+      showSavedToast('บันทึกไม่สำเร็จ');
+    }
+  }, 300);
+}
+
+async function loadExtra(){
+  try{
+    const res = await storage.get(EXTRA_STORAGE_KEY);
+    if(res && res.value){
+      extraItems = JSON.parse(res.value);
+    }
+  }catch(e){
+    extraItems = [];
+  }
+}
+
+async function saveExtra(showToast, text){
+  try{
+    await storage.set(EXTRA_STORAGE_KEY, JSON.stringify(extraItems));
+    if(showToast) showSavedToast(text || 'บันทึกแล้ว');
+  }catch(e){
+    showSavedToast('บันทึกไม่สำเร็จ');
+  }
+}
+
+async function loadDeleted(){
+  try{
+    const res = await storage.get(DELETED_STORAGE_KEY);
+    if(res && res.value){
+      deletedIds = new Set(JSON.parse(res.value));
+    }
+  }catch(e){
+    deletedIds = new Set();
+  }
+}
+
+async function saveDeleted(showToast, text){
+  try{
+    await storage.set(DELETED_STORAGE_KEY, JSON.stringify([...deletedIds]));
+    if(showToast) showSavedToast(text || 'ลบรายการแล้ว');
+  }catch(e){
+    showSavedToast('บันทึกไม่สำเร็จ');
+  }
+}
+
+function isChecked(item){
+  return !!checkedMap[item.id];
+}
+
+function formatCheckedTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  return `เช็คล่าสุด ${dd}/${mm} ${hh}:${mi}`;
+}
+
+let toastTimer = null;
+function showSavedToast(text){
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text || 'บันทึกแล้ว';
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 1400);
+}
+
+function isEdited(item){
+  const q = qtyMap[item.id];
+  const qtyChanged = typeof q === 'number' && q !== item.qty;
+  const hasNote = !!(notesMap[item.id] && notesMap[item.id].trim());
+  return qtyChanged || hasNote;
+}
+
+// Every item falls into exactly one of these three buckets, so the
+// counts always sum to BASE_ITEMS.length.
+function itemCategory(item){
+  if(!isChecked(item)) return 'unchecked';
+  if(isEdited(item)) return 'edited';
+  return 'unchanged';
+}
+
+function matchesFilter(item, qty){
+  return itemCategory(item) === currentFilter;
+}
+
+function matchesSearch(item){
+  if(!searchTerm) return true;
+  const t = searchTerm.toLowerCase();
+  return item.name.toLowerCase().includes(t) || item.code.toLowerCase().includes(t);
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const filtered = getAllItems().filter(it => matchesSearch(it) && matchesFilter(it, qtyMap[it.id]));
+  sortItems(filtered);
+
+  updateSummaryStats();
+  document.getElementById('countLabel').textContent = `พบ ${filtered.length} รายการ`;
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#5C7A70" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="#5C7A70" stroke-width="2" stroke-linecap="round"/></svg>
+      <p>ไม่พบสินค้าที่ค้นหา</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(it => cardHtml(it)).join('');
+
+  filtered.forEach(it => bindCard(it));
+}
+
+function sortItems(arr){
+  if(currentSort === 'name'){
+    arr.sort((a, b) => a.name.localeCompare(b.name, 'th'));
+  } else {
+    arr.sort((a, b) => a.code.localeCompare(b.code, 'en'));
+  }
+}
+
+function cardHtml(it){
+  const qty = qtyMap[it.id];
+  const note = notesMap[it.id] || '';
+  const qtyChanged = typeof qty === 'number' && qty !== it.qty;
+  const checked = isChecked(it);
+  let badge = '';
+  if(isEdited(it)){
+    badge += ` <span class="badge edited">แก้ไขแล้ว</span>`;
+  }
+
+  const changeLine = qtyChanged
+    ? `<div class="change-line">ปรับจาก ${it.qty} เป็น ${qty} ${escapeHtml(it.unit)}</div>`
+    : '';
+
+  return `
+  <div class="card${checked ? ' is-checked' : ''}" data-id="${it.id}">
+    <div class="card-top">
+      <button type="button" class="check-toggle-mini${checked ? ' checked' : ''}" data-act="check-toggle" aria-label="${checked ? 'ยกเลิกเครื่องหมายเช็ค' : 'ทำเครื่องหมายว่าเช็คแล้ว'}">
+        ${checked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+      </button>
+      <div style="flex:1;min-width:0;">
+        <div class="name">${escapeHtml(it.name)}</div>
+        <div class="meta">
+          <span>รหัส: ${escapeHtml(it.code)}</span>
+          <span>ล็อต: ${escapeHtml(it.batch || '-')}</span>
+        </div>
+        <div class="meta"><span>หมดอายุ: ${it.exp || '-'}</span></div>
+        ${noteToggleHtml(it)}
+        <div class="note-box${note ? ' open' : ''}">
+          <textarea placeholder="เช่น เลขล็อตในระบบผิด ที่จริงคือ... / วันหมดอายุที่ถูกต้องคือ...">${escapeHtml(note)}</textarea>
+        </div>
+        ${badge ? `<div>${badge}</div>` : ''}
+        ${checked ? `<div class="checked-time-inline">${formatCheckedTime(checkedMap[it.id])}</div>` : ''}
+      </div>
+      <button type="button" class="delete-btn" data-act="delete-item" aria-label="ลบรายการ">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="qty-row">
+      <div class="qty-label">จำนวนคงเหลือ</div>
+      <div class="stepper">
+        <button class="step-btn" data-act="minus">–</button>
+        <input class="qty-input" type="number" inputmode="decimal" value="${qty}">
+        <button class="step-btn" data-act="plus">+</button>
+      </div>
+      <div class="unit-tag">${escapeHtml(it.unit)}</div>
+    </div>
+    ${changeLine}
+  </div>`;
+}
+
+function noteToggleHtml(it){
+  const note = notesMap[it.id] || '';
+  const hasNote = note.trim().length > 0;
+  return `<button type="button" class="note-toggle${hasNote ? ' has-note' : ''}" data-act="note-toggle">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v12H8l-4 4V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    ${hasNote ? 'มีหมายเหตุ · แตะเพื่อแก้ไข' : 'เพิ่มหมายเหตุ (ล็อต/วันหมดอายุผิด)'}
+  </button>`;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function bindCard(it){
+  const card = document.querySelector(`.card[data-id="${cssEscape(it.id)}"]`);
+  if(!card) return;
+  const input = card.querySelector('.qty-input');
+  const minus = card.querySelector('[data-act="minus"]');
+  const plus = card.querySelector('[data-act="plus"]');
+
+  function commit(newVal, showToast){
+    let v = parseFloat(newVal);
+    if(isNaN(v) || v < 0) v = 0;
+    qtyMap[it.id] = v;
+    if(!checkedMap[it.id]) checkedMap[it.id] = new Date().toISOString();
+    render();
+    scheduleSave(showToast !== false);
+    scheduleCheckedSave(false);
+  }
+
+  minus.addEventListener('click', () => commit(Math.max(0, (qtyMap[it.id]||0) - 1)));
+  plus.addEventListener('click', () => commit((qtyMap[it.id]||0) + 1));
+  input.addEventListener('change', () => commit(input.value));
+  input.addEventListener('blur', () => commit(input.value));
+
+  const noteToggle = card.querySelector('[data-act="note-toggle"]');
+  const noteBox = card.querySelector('.note-box');
+  const noteArea = card.querySelector('.note-box textarea');
+
+  noteToggle.addEventListener('click', () => {
+    noteBox.classList.toggle('open');
+    if(noteBox.classList.contains('open')) noteArea.focus();
+  });
+
+  function commitNote(){
+    const val = noteArea.value.trim();
+    const before = notesMap[it.id] || '';
+    if(val){
+      notesMap[it.id] = val;
+    } else {
+      delete notesMap[it.id];
+    }
+    if(val !== before){
+      if(val && !checkedMap[it.id]) checkedMap[it.id] = new Date().toISOString();
+      render();
+      scheduleNoteSave(true);
+      scheduleCheckedSave(false);
+    }
+  }
+
+  noteArea.addEventListener('blur', commitNote);
+
+  const checkToggle = card.querySelector('[data-act="check-toggle"]');
+  checkToggle.addEventListener('click', () => {
+    if(checkedMap[it.id]){
+      delete checkedMap[it.id];
+    } else {
+      checkedMap[it.id] = new Date().toISOString();
+    }
+    render();
+    scheduleCheckedSave(true, checkedMap[it.id] ? 'ทำเครื่องหมายว่าเช็คแล้ว' : 'ยกเลิกเครื่องหมายเช็ค');
+  });
+
+  const deleteBtn = card.querySelector('[data-act="delete-item"]');
+  deleteBtn.addEventListener('click', () => {
+    const ok = confirm(`ลบรายการ "${it.name}" ออกจากรายการนับสต็อก?`);
+    if(!ok) return;
+    deletedIds.add(it.id);
+    render();
+    saveDeleted(true, 'ลบรายการแล้ว');
+  });
+}
+
+function updateSummaryStats(){
+  const all = getAllItems();
+  document.getElementById('statUnchecked').textContent = all.filter(x => itemCategory(x) === 'unchecked').length;
+  document.getElementById('statEdited').textContent = all.filter(x => itemCategory(x) === 'edited').length;
+  document.getElementById('statUnchanged').textContent = all.filter(x => itemCategory(x) === 'unchanged').length;
+
+  const checkedCount = all.filter(it => isChecked(it)).length;
+  const total = all.length;
+  const pct = total ? Math.round((checkedCount/total)*100) : 0;
+  document.getElementById('progressLabel').textContent = `เช็คแล้ว ${checkedCount}/${total} รายการ`;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function cssEscape(s){
+  return s.replace(/["\\]/g, '\\$&');
+}
+
+document.getElementById('search').addEventListener('input', (e) => {
+  searchTerm = e.target.value.trim();
+  render();
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    render();
+  });
+});
+
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSort = btn.dataset.sort;
+    render();
+  });
+});
+
+document.getElementById('resetChecked').addEventListener('click', () => {
+  const checkedCount = getAllItems().filter(it => isChecked(it)).length;
+  if(checkedCount === 0) return;
+  const ok = confirm(`ล้างสถานะ "เช็คแล้ว" ทั้งหมด ${checkedCount} รายการ? การกระทำนี้ย้อนกลับไม่ได้`);
+  if(!ok) return;
+  checkedMap = {};
+  render();
+  scheduleCheckedSave(true, 'รีเซ็ตสถานะเช็คทั้งหมดแล้ว');
+});
+
+const addModalOverlay = document.getElementById('addModalOverlay');
+const newNameInput = document.getElementById('newName');
+const newCodeInput = document.getElementById('newCode');
+const newBatchInput = document.getElementById('newBatch');
+const newExpInput = document.getElementById('newExp');
+const newUnitInput = document.getElementById('newUnit');
+const newQtyInput = document.getElementById('newQty');
+
+function openAddModal(){
+  newNameInput.value = '';
+  newCodeInput.value = '';
+  newBatchInput.value = '';
+  newExpInput.value = '';
+  newUnitInput.value = '';
+  newQtyInput.value = '';
+  addModalOverlay.classList.add('open');
+  setTimeout(() => newNameInput.focus(), 50);
+}
+
+function closeAddModal(){
+  addModalOverlay.classList.remove('open');
+}
+
+document.getElementById('openAddModal').addEventListener('click', openAddModal);
+document.getElementById('cancelAddModal').addEventListener('click', closeAddModal);
+addModalOverlay.addEventListener('click', (e) => {
+  if(e.target === addModalOverlay) closeAddModal();
+});
+
+document.getElementById('confirmAddItem').addEventListener('click', () => {
+  const name = newNameInput.value.trim();
+  if(!name){
+    newNameInput.focus();
+    return;
+  }
+  const qty = parseFloat(newQtyInput.value);
+  const newItem = {
+    id: 'NEW' + Date.now() + Math.random().toString(36).slice(2, 6),
+    code: newCodeInput.value.trim() || '-',
+    name: name,
+    batch: newBatchInput.value.trim(),
+    exp: newExpInput.value.trim(),
+    unit: newUnitInput.value.trim() || 'หน่วย',
+    qty: isNaN(qty) ? 0 : qty
+  };
+  extraItems.push(newItem);
+  qtyMap[newItem.id] = newItem.qty;
+  closeAddModal();
+  render();
+  saveExtra(true, 'เพิ่มรายการแล้ว');
+  scheduleSave(false);
+});
+
+(async function init(){
+  await Promise.all([loadQty(), loadNotes(), loadChecked(), loadExtra(), loadDeleted()]);
+  render();
+})();
+</script>
+</body>
+</html>
